@@ -1,0 +1,10 @@
+{
+  "siteID": "S",
+  "lon": -70.25,
+  "lat": -33.5,
+  "vs30": [270, 760],
+  "siteParamsModel": "hybrid",
+  "siteParams": {
+    "reference_vs30_type": "inferred"
+  }
+}

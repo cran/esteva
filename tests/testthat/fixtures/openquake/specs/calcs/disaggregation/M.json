@@ -1,0 +1,44 @@
+{
+  "modelID": "M",
+  "mode": "disaggregation",
+  "description": "Portable fixture (two source branches, ASC and SCC GMM trees)",
+  "ssmDir": "ssm",
+  "ssmFile": "ssmLT.xml",
+  "gmmDir": "gmm",
+  "gmmFile": "gmmLT.xml",
+  "TRT": {
+    "ASC": "ASC",
+    "SCC": "SCC"
+  },
+  "imtl": {"min": 1e-05, "max": 5.0, "n": 40},
+  "vs30": 760,
+  "job": {
+    "general": {
+      "random_seed": 23,
+      "concurrent_tasks": 16
+    },
+    "erf": {
+      "rupture_mesh_spacing": 2.0,
+      "complex_fault_mesh_spacing": 10.0,
+      "width_of_mfd_bin": 0.1,
+      "area_source_discretization": 5.0
+    },
+    "calculation": {
+      "minimum_magnitude": 4.5,
+      "maximum_distance": {"default": 1000.0},
+      "truncation_level": 3.0
+    },
+    "output": {
+      "export_dir": "outputs/"
+    },
+    "disaggregation": {
+      "disagg_outputs": "Mag_Dist",
+      "imts": ["PGA", "SA(0.20)", "SA(1.00)"],
+      "mag_bin_width": 0.25,
+      "distance_bin_width": 12.5,
+      "coordinate_bin_width": 1.0,
+      "num_epsilon_bins": 1,
+      "num_rlzs_disagg": 50
+    }
+  }
+}

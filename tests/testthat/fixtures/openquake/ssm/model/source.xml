@@ -1,0 +1,2 @@
+<nrml xmlns="http://openquake.org/xmlns/nrml/0.5">
+<sourceModel name="fixture"><sourceGroup tectonicRegion="ASC"/><sourceGroup tectonicRegion="SCC"/></sourceModel></nrml>

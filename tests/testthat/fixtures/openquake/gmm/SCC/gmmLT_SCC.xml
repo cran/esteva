@@ -1,0 +1,6 @@
+<nrml xmlns="http://openquake.org/xmlns/nrml/0.4">
+<logicTree logicTreeID="gmmLT_SCC"><logicTreeBranchingLevel branchingLevelID="bl1">
+<logicTreeBranchSet branchSetID="bs1" uncertaintyType="gmpeModel" applyToTectonicRegionType="SCC">
+<logicTreeBranch branchID="ba08"><uncertaintyModel>BooreAtkinson2008</uncertaintyModel><uncertaintyWeight>0.5</uncertaintyWeight></logicTreeBranch>
+<logicTreeBranch branchID="cy14"><uncertaintyModel>ChiouYoungs2014</uncertaintyModel><uncertaintyWeight>0.5</uncertaintyWeight></logicTreeBranch>
+</logicTreeBranchSet></logicTreeBranchingLevel></logicTree></nrml>

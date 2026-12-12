@@ -1,0 +1,718 @@
+---
+title: "Calculation specification"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Calculation specification}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+A `<modelID>.json` declares ONE OpenQuake calculation: classical
+hazard, scenario hazard, or disaggregation. Each calc.json is self-contained: no
+inheritance from another recipe. The explicit job settings, the `IT_*.ini` of
+its source model and the derived/default fields documented below determine the
+generated job.ini.
+
+This schema is used by `esteva init classical`, `esteva init scenario`,
+`esteva init disaggregation`, and `esteva pack`. `esteva pack` reads the recipe
+with `readCalculationSpecification()` and packs a classical or disaggregation
+recipe with the investigation time and the probabilities of the `IT_*.ini` of
+`ssmDir` (&sect;2.1).
+
+## Naming convention
+
+Application-owned keys use camelCase. OpenQuake-owned keys retain their
+external spelling:
+
+- **Top-level `esteva` frame fields**: camelCase per that rule. These concepts
+  belong to `esteva` (`modelID`, `ssmDir`, `gmmFile`, `imtl`, `TRT`,
+  `sourceDisagg`, `mode`, `description`).
+- **Inside `job` block**: snake_case verbatim from OpenQuake `job.ini`.
+  The block is a 1:1 sub-schema of OpenQuake's external API. No
+  translation in the packer: keys are written to `job.ini` as-is.
+  User can copy from OpenQuake docs into the spec without renaming.
+
+The `job` block is the boundary: outside it is the territory of `esteva`
+(camelCase); inside it is OpenQuake's territory (OQ-native names).
+
+`mode` field name itself belongs to `esteva` (dispatch field); its values mirror
+OpenQuake `calculation_mode`: `"classical"`, `"scenario"`,
+`"disaggregation"`.
+
+## Location
+
+`esteva init` writes the calculation file into the `path.calcs` directory of
+the project contract `esteva.json`, where `esteva process` reads it. Without
+that key, the paths are:
+
+```
+<workspace>/calcs/classical/<modelID>.json
+<workspace>/calcs/scenario/<siteID>/<modelID>.json
+<workspace>/calcs/disaggregation/<modelID>.json
+```
+
+The mode directory determines the calculation mode and equals the `mode`
+value. It is the immediate parent for classical and disaggregation, and the
+grandparent for a scenario. The filename basename (without `.json`) MUST equal
+the `modelID` field. These checks run at pack time and any mismatch is a
+fail-fast error.
+
+A scenario is ALWAYS per-site: its rupture, its distance and its justification
+belong to one site, so a recipe shared between sites cannot state a distance or
+a "beneath the site" premise that holds for all of them. Its directory name
+MUST equal the `siteID` supplied by `site.json`. A flat
+`calcs/scenario/<modelID>.json` is rejected at pack time; migrate it by moving
+the file under each owning site's directory. Classical and disaggregation cover
+the whole project and stay flat. Site identity never belongs inside the calc
+JSON.
+
+`esteva init scenario <modelID> --site <siteID>` writes the file in the right
+place and refuses to proceed when the site file is missing or declares a
+different `siteID`.
+
+Uniqueness is `(modelID, mode)` for classical and disaggregation, and
+`(siteID, modelID, mode)` for a scenario. The same `modelID` MAY exist in
+multiple mode or site directories when those JSONs describe independent
+calculations.
+
+## 1. Common fields
+
+Top-level `esteva` frame fields (camelCase):
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `modelID` | string | required | User-chosen identifier. Workspace-unique within mode. |
+| `mode` | "classical" \| "scenario" \| "disaggregation" | required | Must match parent dir. Values mirror OpenQuake `calculation_mode`. |
+| `description` | string | optional | Free text, used as `job.ini` description prefix. |
+| `ssmDir` | string | classical/disaggregation required | Path to SSM directory containing sources + `ssmFile`. Tilde expansion supported. |
+| `ssmFile` | string | classical/disaggregation required | Filename of SSM logic tree XML inside `ssmDir`. |
+| `gmmDir` | string | required | Path to per-TRT GMM seed XML directory. |
+| `gmmFile` | string | classical/disaggregation required | Filename of constructed gmmLT XML output (assembled from TRT seeds). |
+| `TRT` | object | required | Map from canonical TRT to seed-file token. See &sect;1.1. |
+| `imtl` | object | classical/disaggregation required | IMT-level grid: `min`, `max`, `n`. See &sect;1.2. |
+| `job` | object | required | OpenQuake `job.ini` sections (snake_case keys; see &sect;2 / &sect;3 / &sect;4). |
+| `poesExtra` | string | optional, classical/disaggregation only | Probabilities appended to those of the `IT_*.ini` of `ssmDir`. See &sect;2.1. |
+| `sourceDisagg` | object | optional, classical only | Toggle for source-first OpenQuake outputs. See &sect;2.3. |
+
+Scenario mode does not use `ssmDir`, `ssmFile`, `gmmFile`, or `imtl`.
+It still uses `gmmDir` and `TRT` to resolve the external per-TRT GMPE logic
+tree.
+
+### 1.1 `TRT` object
+
+Maps canonical TRT identifiers to the seed-file label used to locate
+`<gmmDir>/<TRT>/gmmLT_<seed>.xml`. Canonical TRTs (preserved as
+established domain symbols, all-caps acronyms):
+
+```
+ASC, SCC, SIF, SIS, SIS30, SIS55
+```
+
+Example:
+
+```json
+"TRT": {"ASC": "ASC", "SCC": "SCC", "SIF": "SIF", "SIS": "SIS"}
+```
+
+Non-canonical TRT keys cause pack to fail. In a classical or disaggregation
+recipe the keys of `TRT` are exactly the `tectonicRegion` values, as written,
+of the source files that the source tree `ssmFile` names; the library's packer
+stops, also in a dry run, on a region missing from `TRT` or declared by no
+source.
+
+### 1.2 `imtl` object
+
+| Sub-field | Type | Required | Description |
+|---|---|---|---|
+| `min` | number | required | Lower bound of IMT level grid (g). |
+| `max` | number | required | Upper bound (g). |
+| `n` | integer | required | Number of log-spaced points. |
+
+Constraint: `min < max`, `n >= 2`. The pack expands this into the OQ
+`intensity_measure_types_and_levels` block in `job.ini`.
+
+## 2. Classical-mode `job` block
+
+The `job` block is OQ pass-through: keys are OpenQuake `job.ini` field
+names verbatim (snake_case). `esteva pack` writes the keys of `job.erf`
+beyond the four of `ERF` after them and each other section of `job` after
+`[output]`, in the order of the recipe.
+
+Template structure for `mode = "classical"`:
+
+```json
+"job": {
+  "general": {
+    "concurrent_tasks": <integer>
+  },
+  "calculation": {
+    "minimum_magnitude": <number>,
+    "maximum_distance": {"default": <number>}
+  },
+  "output": {
+    "mean": <bool>,
+    "std": <bool>,
+    "individual_curves": <bool>,
+    "hazard_maps": <bool>,
+    "uniform_hazard_spectra": <bool>
+  }
+}
+```
+
+The recipe may add, in the same block:
+
+- `job.erf`, the discretization of the sources: `rupture_mesh_spacing`,
+  `complex_fault_mesh_spacing`, `width_of_mfd_bin` and
+  `area_source_discretization`, each a single value; a key the recipe does not
+  declare takes the default value of `ERF` (2.0, 10.0, 0.1 and 5.0), and the
+  other OpenQuake `[erf]` keys pass through to `job.ini`;
+- `job.calculation.truncation_level`, 3 (`TRUNCATION`) when the recipe does not
+  declare it;
+- `job.general.random_seed`, required when the logic tree is sampled (&sect;2.2)
+  and written only when the recipe declares it;
+- `job.logic_tree` (&sect;2.2).
+
+The recipe does not declare `job.calculation.investigation_time` or
+`job.output.poes`: they come from the source model (&sect;2.1).
+
+The template keeps the expected OpenQuake sections explicit. `esteva` validates the
+top-level frame, `imtl`, and forbidden/required mode blocks; OpenQuake validates
+the remaining job.ini semantics when the package is checked or run. There is no
+hidden `esteva` policy file that supplies a second source of job.ini truth.
+
+`job.disaggregation` block is FORBIDDEN in classical mode (pack fails).
+
+### 2.1 Investigation time and probabilities
+
+The investigation time and the probabilities of a classical or disaggregation
+calculation come from the source model: the single `IT_*.ini` file of `ssmDir`,
+whatever its suffix, declares `investigation_time` in `[calculation]`, `poes` in
+`[output]` and `poes_disagg` in `[disaggregation]`, and may declare
+`num_rlzs_disagg`, an integer >= 0, in `[disaggregation]`. No file or more than
+one stops the library's packer with the path of `ssmDir`; an
+`investigation_time` that is not a number > 0, a missing key of the mode, a
+probability outside (0, 1) or a key other than these four stops it with the
+path of the file. The probabilities pass to `job.ini` as text with their
+spacing reduced; the file does not enter the package.
+
+A recipe that declares `job.calculation.investigation_time`, `job.output.poes`,
+`job.disaggregation.poes_disagg` or `job.disaggregation.iml_disagg` is rejected,
+and so is a `job.disaggregation.num_rlzs_disagg` when the file declares that
+key. The top-level `poesExtra` extends the return periods of the model:
+
+```json
+"poesExtra": "0.00002 0.00001"
+```
+
+It is one text of distinct probabilities in (0, 1) separated by spaces,
+appended after `poes` in a classical calculation and after `poes_disagg` in a
+disaggregation; a probability that the file already declares, compared by
+value, stops the packer. Scenario and gmpe recipes do not declare it.
+
+### 2.2 Optional `job.logic_tree`
+
+`job.logic_tree` exposes the OpenQuake logic-tree realization controls written
+to the generated `[logic_tree]` section.
+
+If absent, `esteva` applies this policy:
+
+- full enumeration when potential paths `p <= 30000`;
+- otherwise `number_of_logic_tree_samples = 25000`.
+
+Supported keys:
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `number_of_logic_tree_samples` | integer >= 0 | optional | `0` requests full enumeration; positive values request sampling. Must not exceed the computed potential path count. |
+| `max_potential_paths` | integer | optional | Required by OpenQuake for full enumeration of large trees. If supplied, must be at least the computed potential path count. |
+
+### 2.3 Optional `sourceDisagg` (classical only, top-level frame)
+
+```json
+"sourceDisagg": {"enabled": true, "vs30": 760}
+```
+
+Top-level `esteva` frame field on the classical calc.json (camelCase, because
+`sourceDisagg` is a convenience of `esteva`, not an OQ section). When
+`enabled = true`, pack injects (into the classical `job.ini` of the
+**target Vs30 cell only**):
+
+- `ps_grid_spacing = 0`
+- `disagg_by_src = true`
+- `use_rates = true`
+
+| Sub-field | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | bool | required | Turn source-first (`hazard_curves_by_source`) on. |
+| `vs30` | int | optional, default rock (760) | The **single** Vs30 cell that gets by-source. Must be one of the site's `vs30`. By-source is **never** computed for all Vs30: it is a single soil (rock), like disaggregation. |
+
+To request source-resolved magnitude-distance disaggregation (SRMw), extend
+that block with the following explicit controls. None has a scientific default.
+
+| Sub-field | Meaning |
+|---|---|
+| `TR` or `poe` | Exactly one target: return period in years, or probability of exceedance over the investigation time of the source model's IT file. |
+| `imts` | Nonempty array of distinct PGA or SA(T) measures. |
+| `vs30` | Required for SRMw; the one site velocity that receives the request. |
+| `mag_bin_width` | Positive magnitude bin width. |
+| `distance_bin_width` | Positive distance bin width, km. |
+| `coordinate_bin_width` | Positive coordinate bin width, degrees, required by the Engine's bin builder. |
+| `num_epsilon_bins` | Positive integer number of epsilon bins. |
+
+SRMw also requires explicit `job.calculation.maximum_distance` and
+`truncation_level`. `sourceDisagg.imls` is rejected, and a recipe requesting
+SRMw cannot also supply `job.general.postproc_func` or `postproc_args`.
+
+`pack` stores the request in `sourceDisagg.json` inside the signed package
+of that velocity only. It enables mean hazard maps and includes the target
+PoE (`-expm1(-investigation_time/TR)` for a return period). `run` first submits
+the classical calculation. Invoke `run` again after the parent completes:
+it reads that parent's mean map, obtains the site's IML for each requested
+IMT, and submits `disagg_by_rel_sources.main` with `hazard_job_id` pointing
+to that parent. The Engine supplies the interpolation. Missing, zero or
+nonfinite map levels stop that cell before submission.
+
+The child signature includes the parent identity. Repeating `run` reuses an
+active or completed child. `extract` waits for a complete child, then publishes
+the parent's curves and source rates together with the child's
+`disagg_by_source` export; its receipt records both identities. A selected
+child `--calc-id` resolves through its parent package. Finally,
+`esteva process --steps saep,srmw` produces the two source-resolved tables.
+SRMw is also included in the default processing pipeline. It skips when no
+selected package or export requests it; a requested cell missing its export
+is reported while the later processing steps continue.
+For a cell requested by a package, processing checks the package signature,
+the export hash and the child calculation ID against the extraction receipt;
+an older export cannot satisfy a newly packed request.
+
+Pack fails if `sourceDisagg.vs30` is not in the site's `vs30`. Enables
+`hazard_curves_by_source.*.zip` extraction for that one cell; `esteva process
+--steps saep` consumes it (and skips Vs30 cells that have no by-source zip).
+
+Pack fails if `sourceDisagg.enabled = true` is set on a
+`mode = "disaggregation"` calc: disaggregation packs already produce
+per-source outputs via the `job.disaggregation.disagg_outputs` field.
+
+## 3. Scenario-mode rupture block
+
+Scenario mode runs OpenQuake `calculation_mode = scenario` from one explicit
+rupture set and one external per-TRT GMPE logic tree.
+
+Required top-level fields for `mode = "scenario"`:
+
+```json
+{
+  "modelID": "SIFdepthDip",
+  "mode": "scenario",
+  "description": "SIF depth and dip scenario smoke",
+  "gmmDir": "<gmmDir>",
+  "TRT": {"SIF": "SIF"},
+  "ruptureBase": {
+    "lon": -70.00,
+    "lat": -20.00,
+    "dep": 10,
+    "mag": 7.2,
+    "rake": 90,
+    "strike": 0,
+    "dip": 30,
+    "msr": "WC1994",
+    "occurrenceRate": 1,
+    "multiplicity": 1
+  },
+  "ruptureVariants": [
+    {"dep": 5, "dip": 15},
+    {"dep": 10, "dip": 30}
+  ],
+  "job": {
+    "general": {
+      "concurrent_tasks": 0
+    },
+    "erf": {
+      "rupture_mesh_spacing": 2
+    },
+    "calculation": {
+      "random_seed": 42,
+      "maximum_distance": 300,
+      "truncation_level": 0,
+      "number_of_ground_motion_fields": 1
+    }
+  }
+}
+```
+
+Rules:
+
+- `TRT` must contain exactly one canonical TRT.
+- `ruptureVariants` is an explicit array. It is not a range/grid language.
+- Each variant overrides `ruptureBase` fields by name before `esteva` asks
+  OpenQuake/hazardlib to build the rupture.
+- `variantID` is optional. If absent, `esteva` writes a generated technical
+  `variant.id` (`v000001`, `v000002`, ...) to the packed sidecar tables. This
+  is only a post-processing join key; OpenQuake does not need it.
+- Scenario variants have no weights in this schema. They are fixed physical
+  rows. Any future weighted ensemble over variants must be a separate
+  post-processing input and not part of the scenario definition.
+- `rake` and `msr` are required in `ruptureBase` or in every variant; `esteva`
+  supplies no default value.
+- `job.calculation.random_seed` is required: the rupture of each variant
+  carries the seed `random_seed` plus the index of the variant. A seed only in
+  `job.general` is an error.
+- `job.calculation.gsim` is forbidden. `esteva` writes `gsim_logic_tree_file` from
+  `gmmDir + TRT`, preserving the external seed XML branch identifiers.
+- `job.calculation.intensity_measure_types` is optional. If absent, `esteva` uses
+  the same IMT names as the classical default table. Each declared measure is
+  `PGA` or `SA(T)`; any other stops the pack. Scenario mode does not use
+  `imtl`, because OpenQuake scenario calculations request IMT names, not IML
+  grids.
+- The keys of `job.erf` other than `rupture_mesh_spacing` are written to an
+  `[erf]` section of `job.ini`.
+- `truncation_level`, `maximum_distance`, and
+  `number_of_ground_motion_fields` are required OpenQuake scenario parameters.
+
+Rupture coordinates are explicit inputs. Set them using the project's selected
+geometry and verify the packed rupture_distances.csv; the CLI does not choose
+an event or an epicentral distance for the project.
+
+Pack output:
+
+```text
+run/scenario/<modelID>/<modelID>.<siteID>.<VS30>.zip
+```
+
+The zip contains `job.ini`, `site_model.csv`, `ruptures.csv`,
+`rupture_variants.csv`, `rupture_distances.csv`, `gmm_stats.csv`, and the
+copied GMPE logic-tree XML. `rupture_variants.csv`, `rupture_distances.csv`,
+and `gmm_stats.csv` are `esteva` sidecars used by `esteva process --steps mce`;
+OpenQuake does not export them. `gmm_stats.csv` carries hazardlib-computed
+GMM statistics (ln-median, total sigma, tau/phi, branch weight) per
+(rupture variant, GMPE branch, IMT) and powers the analytic quantile engine
+in the `mce` step. It is mandatory for canonical MCE production: an older
+extraction without it must be repacked and re-extracted, and there is no
+sampled fallback.
+
+The downstream spectrum product is `data/MCETable.Rds`, separate from the
+probabilistic `UHSTable` and carrying no return-period column:
+
+```text
+Tn,p,Sa,SaF,AF,Vs30,Vref,ID,siteID
+```
+
+`data/MCETable.Rds` is keyed by `(ID,siteID,Vs30,Tn,p)`. It publishes
+scenario-specific `<modelID>` mixtures, `<modelID>.oq` and
+`<modelID>.site` diagnostic components, plus the canonical global
+`ID == "MCE"` envelope over the mixed scenarios. Scenario parameters live in
+`data/ScenarioTable.Rds` and join to the mixed base identity on
+`(ID,siteID)`. Rupture variants do not represent additional scenarios; they
+are aggregated with the GMPE branch distribution when computing path
+quantiles. Richer branch context remains in `MCEBranchTable`, keyed by
+`variant.id`.
+
+The table retains every processed `Vs30`. A direct `<modelID>.oq` row is an
+OpenQuake surface result with `Vref == Vs30`, `SaF == Sa`, and `AF == NA`.
+An ergodic `<modelID>.site` row is fitted from the 760 reference and therefore
+has `Vref == 760`, its target `Vs30`, and a finite `AF`. The base
+`<modelID>` row pools the two probability populations and uses the common
+760-m/s rock ordinate. On amplified rows, `AF` is a statistic of the ratio
+distribution `F = SaF/Sa`: both families are reduced to their mean-anchored
+lognormal surrogates and coupled comonotonically, so the published `AF`
+family is monotone, coherent with its own mean, and equal to 1 exactly at
+`Vs30 == 760`, but `SaF == Sa * AF` does not hold row by row. Newmark
+displacement uses
+only the global `ID == "MCE"` rock anchor at `Vs30 == Vref == 760`;
+filtering on `Vref` alone would also select surface rows at other `Vs30`.
+
+Displacement and kmax workflows belong to the separate `newmark` CLI.
+Their consumers read explicitly selected `esteva` products.
+
+## 3.1 GMPE-grid spec (`calcs/gmpe/<modelID>.json`)
+
+Consumed by `esteva process --steps gmpe`, which reads the specs under
+`gmpe/` of the contract's `path.calcs` directory (default `calcs`). This is not
+an OpenQuake calculation: the table is computed directly with hazardlib (the
+same code path that produces the scenario `gmm_stats.csv` sidecar), so there
+is no pack/run/extract cycle and no `job` block.
+
+```json
+{
+  "modelID": "GMPEASC",
+  "mode": "gmpe",
+  "description": "ASC attenuation grid",
+  "gmmDir": "<gmmDir>",
+  "TRT": {"ASC": "ASC"},
+  "grid": {
+    "Mw": {"min": 4.5, "max": 9.0, "step": 0.1},
+    "Repi": {"min": 25, "max": 500, "n": 24}
+  },
+  "dep": 15,
+  "vs30": 760,
+  "rupture": {"rake": 0, "strike": 0, "dip": 90, "msr": "WC1994"}
+}
+```
+
+Rules:
+
+- `TRT` must contain exactly one canonical TRT (one modelID per TRT; the
+  global table stacks models through the `ID` column).
+- `grid.Mw` is linear (`min`, `max`, `step`); `grid.Repi` is log-spaced
+  (`min`, `max`, `n`) because attenuation plots use log distance axes.
+- `dep` is the hypocentral depth in km: a scalar or a list (each value
+  becomes a `dep` column level in the table).
+- `vs30` is required (m/s); z1pt0/z2pt5 are derived from it with the
+  same hybrid formulas as scenario site models.
+- `rupture` is the fixed mechanism template: `rake`, `strike`, `dip` and
+  `msr` are required, with no default value, and `aspectRatio` is optional.
+  (Mw, dep) cells whose rupture plane
+  cannot be built at that depth (hazardlib centers the plane at the
+  hypocenter) are skipped with a warning.
+- `intensity_measure_types` is optional; the default mirrors the
+  classical IMT table. Each declared measure is `PGA` or `SA(T)`.
+
+Output: `data/GMPETable.Rds` with columns
+
+```text
+ID,TRT,model,Mw,Repi,dep,Tn,p,Sa,Vs30,Vref
+```
+
+`model` is the GMPE branch name, plus `"ensemble"` rows pooling the
+branches. Per-GMPE rows carry `p` in `0.16, 0.50, 0.84` (`exp(mea +-
+sig)`, total sigma); `ensemble` rows carry the deterministic quantile
+grammar `0.05...0.95, mean` computed from the analytic lognormal mixture.
+Rows of an existing `ID` are replaced on re-run.
+
+## 4. Disaggregation-mode `job` block
+
+Template structure for `mode = "disaggregation"`:
+
+```json
+"job": {
+  "general": {
+    "concurrent_tasks": <integer>
+  },
+  "calculation": {
+    "minimum_magnitude": <number>,
+    "maximum_distance": {"default": <number>}
+  },
+  "output": {
+    "export_dir": "outputs/"
+  },
+  "disaggregation": {
+    "disagg_outputs": "<comma-separated tokens, see 4.1>",
+    "imts": ["PGA", "SA(0.10)", ...],
+    "mag_bin_width": <number>,
+    "distance_bin_width": <number>,
+    "coordinate_bin_width": <number>,
+    "num_epsilon_bins": <integer>,
+    "num_rlzs_disagg": <integer>
+  }
+}
+```
+
+`job.erf`, `job.calculation.truncation_level`, `job.general.random_seed` and
+`job.logic_tree` follow the rules of the classical block (&sect;2). The
+probabilities `poes_disagg` come from the `IT_*.ini` of `ssmDir` (&sect;2.1), and
+`num_rlzs_disagg` too when that file declares it.
+
+The template keeps the expected OpenQuake disaggregation sections explicit.
+`esteva` validates the top-level frame, `imtl`, and the presence of
+`job.disaggregation`; OpenQuake validates the remaining job.ini semantics.
+
+`job.output` carries only `export_dir` for disaggregation (no `mean`,
+`std`, etc.: those are classical-only).
+
+`job.logic_tree` is optional here as in classical mode; when present it controls
+the generated `[logic_tree]` `number_of_logic_tree_samples` /
+`max_potential_paths` values.
+
+`sourceDisagg` block (top-level) is FORBIDDEN in disaggregation mode
+(pack fails).
+
+Disaggregation runs at a single rock Vs30 (default 760). To run it at a
+different rock value, set an optional top-level `"vs30": <int>` on the
+disaggregation calc.json (default `760` if omitted). The pack writes a single
+zip per `(modelID, siteID)`; there is no VS30 cartesian sweep over disaggregation.
+
+### 4.1 `disagg_outputs` allowed tokens
+
+OpenQuake accepts a comma-separated string of tokens combining
+`{Mag, Dist, Lon, Lat, TRT, Eps}`. Common values:
+
+- `"Mag_Dist"`
+- `"Mag_Dist_Eps"`
+- `"Mag_Dist_TRT"`
+- `"Lon_Lat"`
+- `"Lon_Lat_TRT"`
+- `"Mag_Lon_Lat"`
+- `"TRT"`
+- `"TRT_Mag_Dist_Eps"`
+
+This schema accepts any well-formed combination and passes through to
+OpenQuake. See OpenQuake's `disagg_outputs` documentation for the
+authoritative list.
+
+## 4. Examples
+
+### 4.1 Classical
+
+```json
+{
+  "modelID": "modelA",
+  "mode": "classical",
+  "description": "South America composite, eps=2.0",
+  "ssmDir": "<ssmDir>",
+  "ssmFile": "ssmLT_SAM.xml",
+  "gmmDir": "<gmmDir>",
+  "gmmFile": "gmmLT_GMM.xml",
+  "TRT": {"ASC": "ASC", "SCC": "SCC", "SIF": "SIF", "SIS": "SIS"},
+  "imtl": {"min": 1e-5, "max": 5.0, "n": 40},
+  "poesExtra": "0.00002 0.00001",
+  "job": {
+    "general": {"concurrent_tasks": 16},
+    "erf": {
+      "rupture_mesh_spacing": 2.0,
+      "complex_fault_mesh_spacing": 10.0,
+      "width_of_mfd_bin": 0.1,
+      "area_source_discretization": 5.0
+    },
+    "calculation": {
+      "minimum_magnitude": 4.5,
+      "maximum_distance": {"default": 1000.0},
+      "truncation_level": 2.0
+    },
+    "output": {
+      "mean": true,
+      "std": false,
+      "individual_curves": false,
+      "hazard_maps": false,
+      "uniform_hazard_spectra": true
+    }
+  },
+  "sourceDisagg": {"enabled": true, "vs30": 760}
+}
+```
+
+### 4.2 Disaggregation (independent of any classical)
+
+```json
+{
+  "modelID": "modelA",
+  "mode": "disaggregation",
+  "description": "South America Mag_Dist disagg, eps=2.0",
+  "ssmDir": "<ssmDir>",
+  "ssmFile": "ssmLT_SAM.xml",
+  "gmmDir": "<gmmDir>",
+  "gmmFile": "gmmLT_GMM.xml",
+  "TRT": {"ASC": "ASC", "SCC": "SCC", "SIF": "SIF", "SIS": "SIS"},
+  "imtl": {"min": 1e-5, "max": 5.0, "n": 40},
+  "job": {
+    "general": {"concurrent_tasks": 16},
+    "calculation": {
+      "minimum_magnitude": 4.5,
+      "maximum_distance": {"default": 1000.0},
+      "truncation_level": 2.0
+    },
+    "output": {"export_dir": "outputs/"},
+    "disaggregation": {
+      "disagg_outputs": "Mag_Dist",
+      "imts": ["PGA", "SA(0.10)", "SA(0.20)", "SA(0.50)", "SA(1.00)"],
+      "mag_bin_width": 0.25,
+      "distance_bin_width": 12.5,
+      "coordinate_bin_width": 1.0,
+      "num_epsilon_bins": 1,
+      "num_rlzs_disagg": 50
+    }
+  }
+}
+```
+
+## 5. Validation rules
+
+1. `modelID`: `^[a-zA-Z][a-zA-Z0-9_-]*$`. Matches filename basename. Must
+   be unique within `calcs/<mode>/`.
+2. `mode`: equals parent directory name. Both checked at pack.
+3. `gmmDir`: tilde-expanded path, must resolve to an existing directory at pack
+   time. `ssmDir` is additionally required and resolved for
+   classical/disaggregation.
+4. `ssmFile`: required for classical/disaggregation and must exist within
+   `ssmDir`.
+5. `TRT`: keys in `{ASC, SCC, SIF, SIS, SIS30, SIS55}`; for
+   classical/disaggregation, exactly the regions of the sources (&sect;1.1).
+6. For classical/disaggregation, `imtl.min < imtl.max`, `imtl.n >= 2`.
+7. `job.calculation.maximum_distance` and `truncation_level` must be valid for
+   the selected OpenQuake calculation mode. Scenario specs may use
+   `truncation_level = 0.0`.
+8. `job.disaggregation` required for `mode=disaggregation`, forbidden
+   for `mode=classical`.
+9. `sourceDisagg.enabled = true` only allowed when `mode=classical`.
+10. Required top-level fields per &sect;1 and scenario fields per &sect;3 are validated
+    by `esteva`. Remaining `job` block semantics are written to `job.ini` and
+    validated by OpenQuake when checked or run.
+11. For classical/disaggregation, the recipe does not declare
+    `investigation_time`, `poes`, `poes_disagg` or `iml_disagg`; `poesExtra`,
+    when present, is one text of distinct probabilities; each key of `job.erf`
+    holds a single value (&sect;2, &sect;2.1).
+
+Pack fails fast on `esteva` frame/schema violations with an explicit field path when
+the runtime validates that path.
+
+## 6. What is NOT in `<modelID>.json`
+
+- **Site identity** (`lon`, `lat`, `vs30`, `siteID`) &rarr; lives in
+  `site.json`. See the [site spec](site-spec.html).
+- **Investigation time and probabilities** of a classical or disaggregation
+  calculation &rarr; the `IT_*.ini` of `ssmDir`; the recipe extends the
+  probabilities only with `poesExtra` (&sect;2.1).
+- **Workflow / runtime** (process steps and server URL) &rarr; CLI
+  flags or workspace config.
+- **Hidden defaults from a catalog**: there is no second project policy file.
+  `esteva` writes the explicit `job` block plus documented derived fields
+  (`source_model_logic_tree_file`, `gsim_logic_tree_file`, IMT grids, site
+  model fields, the investigation time and the probabilities of the `IT_*.ini`,
+  the default values of `ERF` and `TRUNCATION`, and the persisted identity tokens `VS30s`, `OQT_MODE` and
+  `OQT_SIG`).
+- **Reference to another calc** (e.g. classical parent for disagg): NOT
+  here. Disagg runs its own classical phase inline. (If a parent-link
+  feature is added later, it will be a new optional field, not a
+  hidden coupling.)
+
+## 7. Library functions
+
+The library reads and writes these files with its own functions.
+`writeSpecificationTemplate(kind, ID, siteID, target, force, root)` writes a template of
+the package into the `path.calcs` directory of the project contract;
+`esteva init` calls it. No
+template carries `job.erf`; the classical and disaggregation templates carry no
+`investigation_time`, `poes`, `poes_disagg`, `truncation_level` or
+`random_seed`; the scenario template leaves the geometry and mechanism of
+`ruptureBase`, `random_seed`, `truncation_level` and
+`number_of_ground_motion_fields` as `null`. The function names the keys to
+complete and, for a classical or disaggregation recipe, the `IT_*.ini` of
+`ssmDir` and the default values of `job.erf` and `truncation_level`.
+`readCalculationSpecification(path, siteID)` returns the validated recipe and its normalized
+path; it stops with the file name and the key when:
+
+- a value of the recipe is `null`, a template value left incomplete;
+- a classical or disaggregation recipe declares
+  `job.calculation.investigation_time`, `job.output.poes`,
+  `job.disaggregation.poes_disagg` or `job.disaggregation.iml_disagg`, its
+  `poesExtra` is not one text of distinct probabilities in (0, 1) separated by
+  spaces, or a key of its `job.erf` holds more than one value;
+- a scenario or gmpe recipe declares `poesExtra`;
+- a classical or disaggregation recipe declares `job.site_params` or
+  `job.geometry`, which the packer writes, or keys of `job.logic_tree` other
+  than `number_of_logic_tree_samples` and `max_potential_paths`;
+- a scenario recipe lacks `rake` or `msr` in both `ruptureBase` and a variant,
+  lacks `random_seed` in `job.calculation`, or declares `job.site_params`;
+- a gmpe recipe lacks `rupture.rake`, `rupture.strike`, `rupture.dip` or
+  `rupture.msr`;
+- a declared intensity measure is neither `PGA` nor `SA(T)`, or the recipe uses
+  the key `intensityMeasureTypes`.
+
+In the `job.ini` that the library builds from a classical or disaggregation
+recipe, the investigation time and the probabilities are those of the
+`IT_*.ini` of `ssmDir` with `poesExtra` appended, the keys of `job.erf` beyond
+the four of `ERF` follow them in the order of the recipe, and each section of
+`job` without a place in &sect;2 and &sect;4 follows `[output]`, with its keys in the
+order of the recipe ([Packaging, package signature and server
+authority](https://kanameishi.github.io/esteva/articles/esteva-impl-packaging.html#sec-esteva-impl-packaging-job)).
+`esteva pack` builds that `job.ini`: it calls `packOpenQuake()`, which reads the
+recipe with `readCalculationSpecification()`.

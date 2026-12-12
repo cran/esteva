@@ -1,0 +1,49 @@
+{
+  "modelID": "REPLACE_WITH_modelID",
+  "mode": "disaggregation",
+  "description": "REPLACE_WITH_description",
+  "ssmDir": "~/kashimaDB/openquake/ssm/REGION/model",
+  "ssmFile": "ssmLT_REGION.xml",
+  "gmmDir": "~/kashimaDB/openquake/gmm/TRT",
+  "gmmFile": "gmmLT_GMM.xml",
+  "TRT": {
+    "ASC": "ASC",
+    "SCC": "SCC",
+    "SIF": "SIF",
+    "SIS": "SIS"
+  },
+  "imtl": {
+    "min": 1e-05,
+    "max": 5.0,
+    "n": 40
+  },
+  "job": {
+    "general": {
+      "concurrent_tasks": 16
+    },
+    "calculation": {
+      "minimum_magnitude": 4.5,
+      "maximum_distance": {
+        "default": 1000.0
+      }
+    },
+    "output": {
+      "export_dir": "outputs/"
+    },
+    "disaggregation": {
+      "disagg_outputs": "Mag_Dist",
+      "imts": [
+        "PGA",
+        "SA(0.10)",
+        "SA(0.20)",
+        "SA(0.50)",
+        "SA(1.00)"
+      ],
+      "mag_bin_width": 0.25,
+      "distance_bin_width": 12.5,
+      "coordinate_bin_width": 1.0,
+      "num_epsilon_bins": 1,
+      "num_rlzs_disagg": 50
+    }
+  }
+}

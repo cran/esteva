@@ -1,0 +1,8 @@
+<nrml xmlns="http://openquake.org/xmlns/nrml/0.4">
+<logicTree logicTreeID="fixture"><logicTreeBranchingLevel branchingLevelID="level">
+<logicTreeBranchSet branchSetID="sources" uncertaintyType="sourceModel">
+<logicTreeBranch branchID="one"><uncertaintyModel>model/source.xml</uncertaintyModel>
+<uncertaintyWeight>0.6</uncertaintyWeight></logicTreeBranch>
+<logicTreeBranch branchID="two"><uncertaintyModel>model/alternative.xml</uncertaintyModel>
+<uncertaintyWeight>0.4</uncertaintyWeight></logicTreeBranch>
+</logicTreeBranchSet></logicTreeBranchingLevel></logicTree></nrml>

@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Calculation specification</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Calculation specification</h1>
+
+
+
+<p>A <code>&lt;modelID&gt;.json</code> declares ONE OpenQuake
+calculation: classical hazard, scenario hazard, or disaggregation. Each
+calc.json is self-contained: no inheritance from another recipe. The
+explicit job settings, the <code>IT_*.ini</code> of its source model and
+the derived/default fields documented below determine the generated
+job.ini.</p>
+<p>This schema is used by <code>esteva init classical</code>,
+<code>esteva init scenario</code>,
+<code>esteva init disaggregation</code>, and <code>esteva pack</code>.
+<code>esteva pack</code> reads the recipe with
+<code>readCalculationSpecification()</code> and packs a classical or
+disaggregation recipe with the investigation time and the probabilities
+of the <code>IT_*.ini</code> of <code>ssmDir</code> (§2.1).</p>
+<div id="naming-convention" class="section level2">
+<h2>Naming convention</h2>
+<p>Application-owned keys use camelCase. OpenQuake-owned keys retain
+their external spelling:</p>
+<ul>
+<li><strong>Top-level <code>esteva</code> frame fields</strong>:
+camelCase per that rule. These concepts belong to <code>esteva</code>
+(<code>modelID</code>, <code>ssmDir</code>, <code>gmmFile</code>,
+<code>imtl</code>, <code>TRT</code>, <code>sourceDisagg</code>,
+<code>mode</code>, <code>description</code>).</li>
+<li><strong>Inside <code>job</code> block</strong>: snake_case verbatim
+from OpenQuake <code>job.ini</code>. The block is a 1:1 sub-schema of
+OpenQuake’s external API. No translation in the packer: keys are written
+to <code>job.ini</code> as-is. User can copy from OpenQuake docs into
+the spec without renaming.</li>
+</ul>
+<p>The <code>job</code> block is the boundary: outside it is the
+territory of <code>esteva</code> (camelCase); inside it is OpenQuake’s
+territory (OQ-native names).</p>
+<p><code>mode</code> field name itself belongs to <code>esteva</code>
+(dispatch field); its values mirror OpenQuake
+<code>calculation_mode</code>: <code>&quot;classical&quot;</code>,
+<code>&quot;scenario&quot;</code>, <code>&quot;disaggregation&quot;</code>.</p>
+</div>
+<div id="location" class="section level2">
+<h2>Location</h2>
+<p><code>esteva init</code> writes the calculation file into the
+<code>path.calcs</code> directory of the project contract
+<code>esteva.json</code>, where <code>esteva process</code> reads it.
+Without that key, the paths are:</p>
+<pre><code>&lt;workspace&gt;/calcs/classical/&lt;modelID&gt;.json
+&lt;workspace&gt;/calcs/scenario/&lt;siteID&gt;/&lt;modelID&gt;.json
+&lt;workspace&gt;/calcs/disaggregation/&lt;modelID&gt;.json</code></pre>
+<p>The mode directory determines the calculation mode and equals the
+<code>mode</code> value. It is the immediate parent for classical and
+disaggregation, and the grandparent for a scenario. The filename
+basename (without <code>.json</code>) MUST equal the
+<code>modelID</code> field. These checks run at pack time and any
+mismatch is a fail-fast error.</p>
+<p>A scenario is ALWAYS per-site: its rupture, its distance and its
+justification belong to one site, so a recipe shared between sites
+cannot state a distance or a “beneath the site” premise that holds for
+all of them. Its directory name MUST equal the <code>siteID</code>
+supplied by <code>site.json</code>. A flat
+<code>calcs/scenario/&lt;modelID&gt;.json</code> is rejected at pack
+time; migrate it by moving the file under each owning site’s directory.
+Classical and disaggregation cover the whole project and stay flat. Site
+identity never belongs inside the calc JSON.</p>
+<p><code>esteva init scenario &lt;modelID&gt; --site &lt;siteID&gt;</code>
+writes the file in the right place and refuses to proceed when the site
+file is missing or declares a different <code>siteID</code>.</p>
+<p>Uniqueness is <code>(modelID, mode)</code> for classical and
+disaggregation, and <code>(siteID, modelID, mode)</code> for a scenario.
+The same <code>modelID</code> MAY exist in multiple mode or site
+directories when those JSONs describe independent calculations.</p>
+</div>
+<div id="common-fields" class="section level2">
+<h2>1. Common fields</h2>
+<p>Top-level <code>esteva</code> frame fields (camelCase):</p>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>modelID</code></td>
+<td>string</td>
+<td>required</td>
+<td>User-chosen identifier. Workspace-unique within mode.</td>
+</tr>
+<tr class="even">
+<td><code>mode</code></td>
+<td>“classical” | “scenario” | “disaggregation”</td>
+<td>required</td>
+<td>Must match parent dir. Values mirror OpenQuake
+<code>calculation_mode</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>description</code></td>
+<td>string</td>
+<td>optional</td>
+<td>Free text, used as <code>job.ini</code> description prefix.</td>
+</tr>
+<tr class="even">
+<td><code>ssmDir</code></td>
+<td>string</td>
+<td>classical/disaggregation required</td>
+<td>Path to SSM directory containing sources + <code>ssmFile</code>.
+Tilde expansion supported.</td>
+</tr>
+<tr class="odd">
+<td><code>ssmFile</code></td>
+<td>string</td>
+<td>classical/disaggregation required</td>
+<td>Filename of SSM logic tree XML inside <code>ssmDir</code>.</td>
+</tr>
+<tr class="even">
+<td><code>gmmDir</code></td>
+<td>string</td>
+<td>required</td>
+<td>Path to per-TRT GMM seed XML directory.</td>
+</tr>
+<tr class="odd">
+<td><code>gmmFile</code></td>
+<td>string</td>
+<td>classical/disaggregation required</td>
+<td>Filename of constructed gmmLT XML output (assembled from TRT
+seeds).</td>
+</tr>
+<tr class="even">
+<td><code>TRT</code></td>
+<td>object</td>
+<td>required</td>
+<td>Map from canonical TRT to seed-file token. See §1.1.</td>
+</tr>
+<tr class="odd">
+<td><code>imtl</code></td>
+<td>object</td>
+<td>classical/disaggregation required</td>
+<td>IMT-level grid: <code>min</code>, <code>max</code>, <code>n</code>.
+See §1.2.</td>
+</tr>
+<tr class="even">
+<td><code>job</code></td>
+<td>object</td>
+<td>required</td>
+<td>OpenQuake <code>job.ini</code> sections (snake_case keys; see §2 /
+§3 / §4).</td>
+</tr>
+<tr class="odd">
+<td><code>poesExtra</code></td>
+<td>string</td>
+<td>optional, classical/disaggregation only</td>
+<td>Probabilities appended to those of the <code>IT_*.ini</code> of
+<code>ssmDir</code>. See §2.1.</td>
+</tr>
+<tr class="even">
+<td><code>sourceDisagg</code></td>
+<td>object</td>
+<td>optional, classical only</td>
+<td>Toggle for source-first OpenQuake outputs. See §2.3.</td>
+</tr>
+</tbody>
+</table>
+<p>Scenario mode does not use <code>ssmDir</code>, <code>ssmFile</code>,
+<code>gmmFile</code>, or <code>imtl</code>. It still uses
+<code>gmmDir</code> and <code>TRT</code> to resolve the external per-TRT
+GMPE logic tree.</p>
+<div id="trt-object" class="section level3">
+<h3>1.1 <code>TRT</code> object</h3>
+<p>Maps canonical TRT identifiers to the seed-file label used to locate
+<code>&lt;gmmDir&gt;/&lt;TRT&gt;/gmmLT_&lt;seed&gt;.xml</code>.
+Canonical TRTs (preserved as established domain symbols, all-caps
+acronyms):</p>
+<pre><code>ASC, SCC, SIF, SIS, SIS30, SIS55</code></pre>
+<p>Example:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="st">&quot;TRT&quot;</span><span class="er">:</span> <span class="fu">{</span><span class="dt">&quot;ASC&quot;</span><span class="fu">:</span> <span class="st">&quot;ASC&quot;</span><span class="fu">,</span> <span class="dt">&quot;SCC&quot;</span><span class="fu">:</span> <span class="st">&quot;SCC&quot;</span><span class="fu">,</span> <span class="dt">&quot;SIF&quot;</span><span class="fu">:</span> <span class="st">&quot;SIF&quot;</span><span class="fu">,</span> <span class="dt">&quot;SIS&quot;</span><span class="fu">:</span> <span class="st">&quot;SIS&quot;</span><span class="fu">}</span></span></code></pre></div>
+<p>Non-canonical TRT keys cause pack to fail. In a classical or
+disaggregation recipe the keys of <code>TRT</code> are exactly the
+<code>tectonicRegion</code> values, as written, of the source files that
+the source tree <code>ssmFile</code> names; the library’s packer stops,
+also in a dry run, on a region missing from <code>TRT</code> or declared
+by no source.</p>
+</div>
+<div id="imtl-object" class="section level3">
+<h3>1.2 <code>imtl</code> object</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Sub-field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>min</code></td>
+<td>number</td>
+<td>required</td>
+<td>Lower bound of IMT level grid (g).</td>
+</tr>
+<tr class="even">
+<td><code>max</code></td>
+<td>number</td>
+<td>required</td>
+<td>Upper bound (g).</td>
+</tr>
+<tr class="odd">
+<td><code>n</code></td>
+<td>integer</td>
+<td>required</td>
+<td>Number of log-spaced points.</td>
+</tr>
+</tbody>
+</table>
+<p>Constraint: <code>min &lt; max</code>, <code>n &gt;= 2</code>. The
+pack expands this into the OQ
+<code>intensity_measure_types_and_levels</code> block in
+<code>job.ini</code>.</p>
+</div>
+</div>
+<div id="classical-mode-job-block" class="section level2">
+<h2>2. Classical-mode <code>job</code> block</h2>
+<p>The <code>job</code> block is OQ pass-through: keys are OpenQuake
+<code>job.ini</code> field names verbatim (snake_case).
+<code>esteva pack</code> writes the keys of <code>job.erf</code> beyond
+the four of <code>ERF</code> after them and each other section of
+<code>job</code> after <code>[output]</code>, in the order of the
+recipe.</p>
+<p>Template structure for <code>mode = &quot;classical&quot;</code>:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="st">&quot;job&quot;</span><span class="er">:</span> <span class="fu">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="dt">&quot;general&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>    <span class="dt">&quot;concurrent_tasks&quot;</span><span class="fu">:</span> <span class="er">&lt;integer&gt;</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>  <span class="dt">&quot;calculation&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>    <span class="dt">&quot;minimum_magnitude&quot;</span><span class="fu">:</span> <span class="er">&lt;number&gt;</span><span class="fu">,</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>    <span class="dt">&quot;maximum_distance&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;default&quot;</span><span class="fu">:</span> <span class="er">&lt;number&gt;</span><span class="fu">}</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>  <span class="dt">&quot;output&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>    <span class="dt">&quot;mean&quot;</span><span class="fu">:</span> <span class="er">&lt;bool&gt;</span><span class="fu">,</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>    <span class="dt">&quot;std&quot;</span><span class="fu">:</span> <span class="er">&lt;bool&gt;</span><span class="fu">,</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>    <span class="dt">&quot;individual_curves&quot;</span><span class="fu">:</span> <span class="er">&lt;bool&gt;</span><span class="fu">,</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>    <span class="dt">&quot;hazard_maps&quot;</span><span class="fu">:</span> <span class="er">&lt;bool&gt;</span><span class="fu">,</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a>    <span class="dt">&quot;uniform_hazard_spectra&quot;</span><span class="fu">:</span> <span class="er">&lt;bool&gt;</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>The recipe may add, in the same block:</p>
+<ul>
+<li><code>job.erf</code>, the discretization of the sources:
+<code>rupture_mesh_spacing</code>,
+<code>complex_fault_mesh_spacing</code>, <code>width_of_mfd_bin</code>
+and <code>area_source_discretization</code>, each a single value; a key
+the recipe does not declare takes the default value of <code>ERF</code>
+(2.0, 10.0, 0.1 and 5.0), and the other OpenQuake <code>[erf]</code>
+keys pass through to <code>job.ini</code>;</li>
+<li><code>job.calculation.truncation_level</code>, 3
+(<code>TRUNCATION</code>) when the recipe does not declare it;</li>
+<li><code>job.general.random_seed</code>, required when the logic tree
+is sampled (§2.2) and written only when the recipe declares it;</li>
+<li><code>job.logic_tree</code> (§2.2).</li>
+</ul>
+<p>The recipe does not declare
+<code>job.calculation.investigation_time</code> or
+<code>job.output.poes</code>: they come from the source model
+(§2.1).</p>
+<p>The template keeps the expected OpenQuake sections explicit.
+<code>esteva</code> validates the top-level frame, <code>imtl</code>,
+and forbidden/required mode blocks; OpenQuake validates the remaining
+job.ini semantics when the package is checked or run. There is no hidden
+<code>esteva</code> policy file that supplies a second source of job.ini
+truth.</p>
+<p><code>job.disaggregation</code> block is FORBIDDEN in classical mode
+(pack fails).</p>
+<div id="investigation-time-and-probabilities" class="section level3">
+<h3>2.1 Investigation time and probabilities</h3>
+<p>The investigation time and the probabilities of a classical or
+disaggregation calculation come from the source model: the single
+<code>IT_*.ini</code> file of <code>ssmDir</code>, whatever its suffix,
+declares <code>investigation_time</code> in <code>[calculation]</code>,
+<code>poes</code> in <code>[output]</code> and <code>poes_disagg</code>
+in <code>[disaggregation]</code>, and may declare
+<code>num_rlzs_disagg</code>, an integer &gt;= 0, in
+<code>[disaggregation]</code>. No file or more than one stops the
+library’s packer with the path of <code>ssmDir</code>; an
+<code>investigation_time</code> that is not a number &gt; 0, a missing
+key of the mode, a probability outside (0, 1) or a key other than these
+four stops it with the path of the file. The probabilities pass to
+<code>job.ini</code> as text with their spacing reduced; the file does
+not enter the package.</p>
+<p>A recipe that declares
+<code>job.calculation.investigation_time</code>,
+<code>job.output.poes</code>,
+<code>job.disaggregation.poes_disagg</code> or
+<code>job.disaggregation.iml_disagg</code> is rejected, and so is a
+<code>job.disaggregation.num_rlzs_disagg</code> when the file declares
+that key. The top-level <code>poesExtra</code> extends the return
+periods of the model:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="st">&quot;poesExtra&quot;</span><span class="er">:</span> <span class="st">&quot;0.00002 0.00001&quot;</span></span></code></pre></div>
+<p>It is one text of distinct probabilities in (0, 1) separated by
+spaces, appended after <code>poes</code> in a classical calculation and
+after <code>poes_disagg</code> in a disaggregation; a probability that
+the file already declares, compared by value, stops the packer. Scenario
+and gmpe recipes do not declare it.</p>
+</div>
+<div id="optional-job.logic_tree" class="section level3">
+<h3>2.2 Optional <code>job.logic_tree</code></h3>
+<p><code>job.logic_tree</code> exposes the OpenQuake logic-tree
+realization controls written to the generated <code>[logic_tree]</code>
+section.</p>
+<p>If absent, <code>esteva</code> applies this policy:</p>
+<ul>
+<li>full enumeration when potential paths
+<code>p &lt;= 30000</code>;</li>
+<li>otherwise <code>number_of_logic_tree_samples = 25000</code>.</li>
+</ul>
+<p>Supported keys:</p>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>number_of_logic_tree_samples</code></td>
+<td>integer &gt;= 0</td>
+<td>optional</td>
+<td><code>0</code> requests full enumeration; positive values request
+sampling. Must not exceed the computed potential path count.</td>
+</tr>
+<tr class="even">
+<td><code>max_potential_paths</code></td>
+<td>integer</td>
+<td>optional</td>
+<td>Required by OpenQuake for full enumeration of large trees. If
+supplied, must be at least the computed potential path count.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="optional-sourcedisagg-classical-only-top-level-frame" class="section level3">
+<h3>2.3 Optional <code>sourceDisagg</code> (classical only, top-level
+frame)</h3>
+<div class="sourceCode" id="cb6"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="st">&quot;sourceDisagg&quot;</span><span class="er">:</span> <span class="fu">{</span><span class="dt">&quot;enabled&quot;</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span> <span class="dt">&quot;vs30&quot;</span><span class="fu">:</span> <span class="dv">760</span><span class="fu">}</span></span></code></pre></div>
+<p>Top-level <code>esteva</code> frame field on the classical calc.json
+(camelCase, because <code>sourceDisagg</code> is a convenience of
+<code>esteva</code>, not an OQ section). When
+<code>enabled = true</code>, pack injects (into the classical
+<code>job.ini</code> of the <strong>target Vs30 cell only</strong>):</p>
+<ul>
+<li><code>ps_grid_spacing = 0</code></li>
+<li><code>disagg_by_src = true</code></li>
+<li><code>use_rates = true</code></li>
+</ul>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Sub-field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>enabled</code></td>
+<td>bool</td>
+<td>required</td>
+<td>Turn source-first (<code>hazard_curves_by_source</code>) on.</td>
+</tr>
+<tr class="even">
+<td><code>vs30</code></td>
+<td>int</td>
+<td>optional, default rock (760)</td>
+<td>The <strong>single</strong> Vs30 cell that gets by-source. Must be
+one of the site’s <code>vs30</code>. By-source is <strong>never</strong>
+computed for all Vs30: it is a single soil (rock), like
+disaggregation.</td>
+</tr>
+</tbody>
+</table>
+<p>To request source-resolved magnitude-distance disaggregation (SRMw),
+extend that block with the following explicit controls. None has a
+scientific default.</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Sub-field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>TR</code> or <code>poe</code></td>
+<td>Exactly one target: return period in years, or probability of
+exceedance over the investigation time of the source model’s IT
+file.</td>
+</tr>
+<tr class="even">
+<td><code>imts</code></td>
+<td>Nonempty array of distinct PGA or SA(T) measures.</td>
+</tr>
+<tr class="odd">
+<td><code>vs30</code></td>
+<td>Required for SRMw; the one site velocity that receives the
+request.</td>
+</tr>
+<tr class="even">
+<td><code>mag_bin_width</code></td>
+<td>Positive magnitude bin width.</td>
+</tr>
+<tr class="odd">
+<td><code>distance_bin_width</code></td>
+<td>Positive distance bin width, km.</td>
+</tr>
+<tr class="even">
+<td><code>coordinate_bin_width</code></td>
+<td>Positive coordinate bin width, degrees, required by the Engine’s bin
+builder.</td>
+</tr>
+<tr class="odd">
+<td><code>num_epsilon_bins</code></td>
+<td>Positive integer number of epsilon bins.</td>
+</tr>
+</tbody>
+</table>
+<p>SRMw also requires explicit
+<code>job.calculation.maximum_distance</code> and
+<code>truncation_level</code>. <code>sourceDisagg.imls</code> is
+rejected, and a recipe requesting SRMw cannot also supply
+<code>job.general.postproc_func</code> or
+<code>postproc_args</code>.</p>
+<p><code>pack</code> stores the request in
+<code>sourceDisagg.json</code> inside the signed package of that
+velocity only. It enables mean hazard maps and includes the target PoE
+(<code>-expm1(-investigation_time/TR)</code> for a return period).
+<code>run</code> first submits the classical calculation. Invoke
+<code>run</code> again after the parent completes: it reads that
+parent’s mean map, obtains the site’s IML for each requested IMT, and
+submits <code>disagg_by_rel_sources.main</code> with
+<code>hazard_job_id</code> pointing to that parent. The Engine supplies
+the interpolation. Missing, zero or nonfinite map levels stop that cell
+before submission.</p>
+<p>The child signature includes the parent identity. Repeating
+<code>run</code> reuses an active or completed child.
+<code>extract</code> waits for a complete child, then publishes the
+parent’s curves and source rates together with the child’s
+<code>disagg_by_source</code> export; its receipt records both
+identities. A selected child <code>--calc-id</code> resolves through its
+parent package. Finally, <code>esteva process --steps saep,srmw</code>
+produces the two source-resolved tables. SRMw is also included in the
+default processing pipeline. It skips when no selected package or export
+requests it; a requested cell missing its export is reported while the
+later processing steps continue. For a cell requested by a package,
+processing checks the package signature, the export hash and the child
+calculation ID against the extraction receipt; an older export cannot
+satisfy a newly packed request.</p>
+<p>Pack fails if <code>sourceDisagg.vs30</code> is not in the site’s
+<code>vs30</code>. Enables <code>hazard_curves_by_source.*.zip</code>
+extraction for that one cell; <code>esteva process --steps saep</code>
+consumes it (and skips Vs30 cells that have no by-source zip).</p>
+<p>Pack fails if <code>sourceDisagg.enabled = true</code> is set on a
+<code>mode = &quot;disaggregation&quot;</code> calc: disaggregation packs already
+produce per-source outputs via the
+<code>job.disaggregation.disagg_outputs</code> field.</p>
+</div>
+</div>
+<div id="scenario-mode-rupture-block" class="section level2">
+<h2>3. Scenario-mode rupture block</h2>
+<p>Scenario mode runs OpenQuake <code>calculation_mode = scenario</code>
+from one explicit rupture set and one external per-TRT GMPE logic
+tree.</p>
+<p>Required top-level fields for <code>mode = &quot;scenario&quot;</code>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="dt">&quot;modelID&quot;</span><span class="fu">:</span> <span class="st">&quot;SIFdepthDip&quot;</span><span class="fu">,</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="dt">&quot;mode&quot;</span><span class="fu">:</span> <span class="st">&quot;scenario&quot;</span><span class="fu">,</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="dt">&quot;description&quot;</span><span class="fu">:</span> <span class="st">&quot;SIF depth and dip scenario smoke&quot;</span><span class="fu">,</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  <span class="dt">&quot;gmmDir&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;gmmDir&gt;&quot;</span><span class="fu">,</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  <span class="dt">&quot;TRT&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;SIF&quot;</span><span class="fu">:</span> <span class="st">&quot;SIF&quot;</span><span class="fu">},</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>  <span class="dt">&quot;ruptureBase&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>    <span class="dt">&quot;lon&quot;</span><span class="fu">:</span> <span class="fl">-70.00</span><span class="fu">,</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>    <span class="dt">&quot;lat&quot;</span><span class="fu">:</span> <span class="fl">-20.00</span><span class="fu">,</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>    <span class="dt">&quot;dep&quot;</span><span class="fu">:</span> <span class="dv">10</span><span class="fu">,</span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>    <span class="dt">&quot;mag&quot;</span><span class="fu">:</span> <span class="fl">7.2</span><span class="fu">,</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a>    <span class="dt">&quot;rake&quot;</span><span class="fu">:</span> <span class="dv">90</span><span class="fu">,</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>    <span class="dt">&quot;strike&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>    <span class="dt">&quot;dip&quot;</span><span class="fu">:</span> <span class="dv">30</span><span class="fu">,</span></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a>    <span class="dt">&quot;msr&quot;</span><span class="fu">:</span> <span class="st">&quot;WC1994&quot;</span><span class="fu">,</span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a>    <span class="dt">&quot;occurrenceRate&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a>    <span class="dt">&quot;multiplicity&quot;</span><span class="fu">:</span> <span class="dv">1</span></span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a>  <span class="dt">&quot;ruptureVariants&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;dep&quot;</span><span class="fu">:</span> <span class="dv">5</span><span class="fu">,</span> <span class="dt">&quot;dip&quot;</span><span class="fu">:</span> <span class="dv">15</span><span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;dep&quot;</span><span class="fu">:</span> <span class="dv">10</span><span class="fu">,</span> <span class="dt">&quot;dip&quot;</span><span class="fu">:</span> <span class="dv">30</span><span class="fu">}</span></span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a>  <span class="dt">&quot;job&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a>    <span class="dt">&quot;general&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a>      <span class="dt">&quot;concurrent_tasks&quot;</span><span class="fu">:</span> <span class="dv">0</span></span>
+<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a>    <span class="fu">},</span></span>
+<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a>    <span class="dt">&quot;erf&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb7-28"><a href="#cb7-28" tabindex="-1"></a>      <span class="dt">&quot;rupture_mesh_spacing&quot;</span><span class="fu">:</span> <span class="dv">2</span></span>
+<span id="cb7-29"><a href="#cb7-29" tabindex="-1"></a>    <span class="fu">},</span></span>
+<span id="cb7-30"><a href="#cb7-30" tabindex="-1"></a>    <span class="dt">&quot;calculation&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb7-31"><a href="#cb7-31" tabindex="-1"></a>      <span class="dt">&quot;random_seed&quot;</span><span class="fu">:</span> <span class="dv">42</span><span class="fu">,</span></span>
+<span id="cb7-32"><a href="#cb7-32" tabindex="-1"></a>      <span class="dt">&quot;maximum_distance&quot;</span><span class="fu">:</span> <span class="dv">300</span><span class="fu">,</span></span>
+<span id="cb7-33"><a href="#cb7-33" tabindex="-1"></a>      <span class="dt">&quot;truncation_level&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span></span>
+<span id="cb7-34"><a href="#cb7-34" tabindex="-1"></a>      <span class="dt">&quot;number_of_ground_motion_fields&quot;</span><span class="fu">:</span> <span class="dv">1</span></span>
+<span id="cb7-35"><a href="#cb7-35" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb7-36"><a href="#cb7-36" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb7-37"><a href="#cb7-37" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>Rules:</p>
+<ul>
+<li><code>TRT</code> must contain exactly one canonical TRT.</li>
+<li><code>ruptureVariants</code> is an explicit array. It is not a
+range/grid language.</li>
+<li>Each variant overrides <code>ruptureBase</code> fields by name
+before <code>esteva</code> asks OpenQuake/hazardlib to build the
+rupture.</li>
+<li><code>variantID</code> is optional. If absent, <code>esteva</code>
+writes a generated technical <code>variant.id</code>
+(<code>v000001</code>, <code>v000002</code>, …) to the packed sidecar
+tables. This is only a post-processing join key; OpenQuake does not need
+it.</li>
+<li>Scenario variants have no weights in this schema. They are fixed
+physical rows. Any future weighted ensemble over variants must be a
+separate post-processing input and not part of the scenario
+definition.</li>
+<li><code>rake</code> and <code>msr</code> are required in
+<code>ruptureBase</code> or in every variant; <code>esteva</code>
+supplies no default value.</li>
+<li><code>job.calculation.random_seed</code> is required: the rupture of
+each variant carries the seed <code>random_seed</code> plus the index of
+the variant. A seed only in <code>job.general</code> is an error.</li>
+<li><code>job.calculation.gsim</code> is forbidden. <code>esteva</code>
+writes <code>gsim_logic_tree_file</code> from <code>gmmDir + TRT</code>,
+preserving the external seed XML branch identifiers.</li>
+<li><code>job.calculation.intensity_measure_types</code> is optional. If
+absent, <code>esteva</code> uses the same IMT names as the classical
+default table. Each declared measure is <code>PGA</code> or
+<code>SA(T)</code>; any other stops the pack. Scenario mode does not use
+<code>imtl</code>, because OpenQuake scenario calculations request IMT
+names, not IML grids.</li>
+<li>The keys of <code>job.erf</code> other than
+<code>rupture_mesh_spacing</code> are written to an <code>[erf]</code>
+section of <code>job.ini</code>.</li>
+<li><code>truncation_level</code>, <code>maximum_distance</code>, and
+<code>number_of_ground_motion_fields</code> are required OpenQuake
+scenario parameters.</li>
+</ul>
+<p>Rupture coordinates are explicit inputs. Set them using the project’s
+selected geometry and verify the packed rupture_distances.csv; the CLI
+does not choose an event or an epicentral distance for the project.</p>
+<p>Pack output:</p>
+<pre class="text"><code>run/scenario/&lt;modelID&gt;/&lt;modelID&gt;.&lt;siteID&gt;.&lt;VS30&gt;.zip</code></pre>
+<p>The zip contains <code>job.ini</code>, <code>site_model.csv</code>,
+<code>ruptures.csv</code>, <code>rupture_variants.csv</code>,
+<code>rupture_distances.csv</code>, <code>gmm_stats.csv</code>, and the
+copied GMPE logic-tree XML. <code>rupture_variants.csv</code>,
+<code>rupture_distances.csv</code>, and <code>gmm_stats.csv</code> are
+<code>esteva</code> sidecars used by
+<code>esteva process --steps mce</code>; OpenQuake does not export them.
+<code>gmm_stats.csv</code> carries hazardlib-computed GMM statistics
+(ln-median, total sigma, tau/phi, branch weight) per (rupture variant,
+GMPE branch, IMT) and powers the analytic quantile engine in the
+<code>mce</code> step. It is mandatory for canonical MCE production: an
+older extraction without it must be repacked and re-extracted, and there
+is no sampled fallback.</p>
+<p>The downstream spectrum product is <code>data/MCETable.Rds</code>,
+separate from the probabilistic <code>UHSTable</code> and carrying no
+return-period column:</p>
+<pre class="text"><code>Tn,p,Sa,SaF,AF,Vs30,Vref,ID,siteID</code></pre>
+<p><code>data/MCETable.Rds</code> is keyed by
+<code>(ID,siteID,Vs30,Tn,p)</code>. It publishes scenario-specific
+<code>&lt;modelID&gt;</code> mixtures, <code>&lt;modelID&gt;.oq</code>
+and <code>&lt;modelID&gt;.site</code> diagnostic components, plus the
+canonical global <code>ID == &quot;MCE&quot;</code> envelope over the mixed
+scenarios. Scenario parameters live in
+<code>data/ScenarioTable.Rds</code> and join to the mixed base identity
+on <code>(ID,siteID)</code>. Rupture variants do not represent
+additional scenarios; they are aggregated with the GMPE branch
+distribution when computing path quantiles. Richer branch context
+remains in <code>MCEBranchTable</code>, keyed by
+<code>variant.id</code>.</p>
+<p>The table retains every processed <code>Vs30</code>. A direct
+<code>&lt;modelID&gt;.oq</code> row is an OpenQuake surface result with
+<code>Vref == Vs30</code>, <code>SaF == Sa</code>, and
+<code>AF == NA</code>. An ergodic <code>&lt;modelID&gt;.site</code> row
+is fitted from the 760 reference and therefore has
+<code>Vref == 760</code>, its target <code>Vs30</code>, and a finite
+<code>AF</code>. The base <code>&lt;modelID&gt;</code> row pools the two
+probability populations and uses the common 760-m/s rock ordinate. On
+amplified rows, <code>AF</code> is a statistic of the ratio distribution
+<code>F = SaF/Sa</code>: both families are reduced to their
+mean-anchored lognormal surrogates and coupled comonotonically, so the
+published <code>AF</code> family is monotone, coherent with its own
+mean, and equal to 1 exactly at <code>Vs30 == 760</code>, but
+<code>SaF == Sa * AF</code> does not hold row by row. Newmark
+displacement uses only the global <code>ID == &quot;MCE&quot;</code> rock anchor
+at <code>Vs30 == Vref == 760</code>; filtering on <code>Vref</code>
+alone would also select surface rows at other <code>Vs30</code>.</p>
+<p>Displacement and kmax workflows belong to the separate
+<code>newmark</code> CLI. Their consumers read explicitly selected
+<code>esteva</code> products.</p>
+</div>
+<div id="gmpe-grid-spec-calcsgmpemodelid.json" class="section level2">
+<h2>3.1 GMPE-grid spec
+(<code>calcs/gmpe/&lt;modelID&gt;.json</code>)</h2>
+<p>Consumed by <code>esteva process --steps gmpe</code>, which reads the
+specs under <code>gmpe/</code> of the contract’s <code>path.calcs</code>
+directory (default <code>calcs</code>). This is not an OpenQuake
+calculation: the table is computed directly with hazardlib (the same
+code path that produces the scenario <code>gmm_stats.csv</code>
+sidecar), so there is no pack/run/extract cycle and no <code>job</code>
+block.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>  <span class="dt">&quot;modelID&quot;</span><span class="fu">:</span> <span class="st">&quot;GMPEASC&quot;</span><span class="fu">,</span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  <span class="dt">&quot;mode&quot;</span><span class="fu">:</span> <span class="st">&quot;gmpe&quot;</span><span class="fu">,</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>  <span class="dt">&quot;description&quot;</span><span class="fu">:</span> <span class="st">&quot;ASC attenuation grid&quot;</span><span class="fu">,</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>  <span class="dt">&quot;gmmDir&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;gmmDir&gt;&quot;</span><span class="fu">,</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>  <span class="dt">&quot;TRT&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;ASC&quot;</span><span class="fu">:</span> <span class="st">&quot;ASC&quot;</span><span class="fu">},</span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>  <span class="dt">&quot;grid&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>    <span class="dt">&quot;Mw&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;min&quot;</span><span class="fu">:</span> <span class="fl">4.5</span><span class="fu">,</span> <span class="dt">&quot;max&quot;</span><span class="fu">:</span> <span class="fl">9.0</span><span class="fu">,</span> <span class="dt">&quot;step&quot;</span><span class="fu">:</span> <span class="fl">0.1</span><span class="fu">},</span></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a>    <span class="dt">&quot;Repi&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;min&quot;</span><span class="fu">:</span> <span class="dv">25</span><span class="fu">,</span> <span class="dt">&quot;max&quot;</span><span class="fu">:</span> <span class="dv">500</span><span class="fu">,</span> <span class="dt">&quot;n&quot;</span><span class="fu">:</span> <span class="dv">24</span><span class="fu">}</span></span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a>  <span class="dt">&quot;dep&quot;</span><span class="fu">:</span> <span class="dv">15</span><span class="fu">,</span></span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a>  <span class="dt">&quot;vs30&quot;</span><span class="fu">:</span> <span class="dv">760</span><span class="fu">,</span></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a>  <span class="dt">&quot;rupture&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;rake&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span> <span class="dt">&quot;strike&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span> <span class="dt">&quot;dip&quot;</span><span class="fu">:</span> <span class="dv">90</span><span class="fu">,</span> <span class="dt">&quot;msr&quot;</span><span class="fu">:</span> <span class="st">&quot;WC1994&quot;</span><span class="fu">}</span></span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>Rules:</p>
+<ul>
+<li><code>TRT</code> must contain exactly one canonical TRT (one modelID
+per TRT; the global table stacks models through the <code>ID</code>
+column).</li>
+<li><code>grid.Mw</code> is linear (<code>min</code>, <code>max</code>,
+<code>step</code>); <code>grid.Repi</code> is log-spaced
+(<code>min</code>, <code>max</code>, <code>n</code>) because attenuation
+plots use log distance axes.</li>
+<li><code>dep</code> is the hypocentral depth in km: a scalar or a list
+(each value becomes a <code>dep</code> column level in the table).</li>
+<li><code>vs30</code> is required (m/s); z1pt0/z2pt5 are derived from it
+with the same hybrid formulas as scenario site models.</li>
+<li><code>rupture</code> is the fixed mechanism template:
+<code>rake</code>, <code>strike</code>, <code>dip</code> and
+<code>msr</code> are required, with no default value, and
+<code>aspectRatio</code> is optional. (Mw, dep) cells whose rupture
+plane cannot be built at that depth (hazardlib centers the plane at the
+hypocenter) are skipped with a warning.</li>
+<li><code>intensity_measure_types</code> is optional; the default
+mirrors the classical IMT table. Each declared measure is
+<code>PGA</code> or <code>SA(T)</code>.</li>
+</ul>
+<p>Output: <code>data/GMPETable.Rds</code> with columns</p>
+<pre class="text"><code>ID,TRT,model,Mw,Repi,dep,Tn,p,Sa,Vs30,Vref</code></pre>
+<p><code>model</code> is the GMPE branch name, plus
+<code>&quot;ensemble&quot;</code> rows pooling the branches. Per-GMPE rows carry
+<code>p</code> in <code>0.16, 0.50, 0.84</code>
+(<code>exp(mea +- sig)</code>, total sigma); <code>ensemble</code> rows
+carry the deterministic quantile grammar <code>0.05...0.95, mean</code>
+computed from the analytic lognormal mixture. Rows of an existing
+<code>ID</code> are replaced on re-run.</p>
+</div>
+<div id="disaggregation-mode-job-block" class="section level2">
+<h2>4. Disaggregation-mode <code>job</code> block</h2>
+<p>Template structure for <code>mode = &quot;disaggregation&quot;</code>:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="st">&quot;job&quot;</span><span class="er">:</span> <span class="fu">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>  <span class="dt">&quot;general&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>    <span class="dt">&quot;concurrent_tasks&quot;</span><span class="fu">:</span> <span class="er">&lt;integer&gt;</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>  <span class="dt">&quot;calculation&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a>    <span class="dt">&quot;minimum_magnitude&quot;</span><span class="fu">:</span> <span class="er">&lt;number&gt;</span><span class="fu">,</span></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>    <span class="dt">&quot;maximum_distance&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;default&quot;</span><span class="fu">:</span> <span class="er">&lt;number&gt;</span><span class="fu">}</span></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a>  <span class="dt">&quot;output&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a>    <span class="dt">&quot;export_dir&quot;</span><span class="fu">:</span> <span class="st">&quot;outputs/&quot;</span></span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a>  <span class="dt">&quot;disaggregation&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a>    <span class="dt">&quot;disagg_outputs&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;comma-separated tokens, see 4.1&gt;&quot;</span><span class="fu">,</span></span>
+<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a>    <span class="dt">&quot;imts&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;PGA&quot;</span><span class="ot">,</span> <span class="st">&quot;SA(0.10)&quot;</span><span class="ot">,</span> <span class="er">...</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb12-15"><a href="#cb12-15" tabindex="-1"></a>    <span class="dt">&quot;mag_bin_width&quot;</span><span class="fu">:</span> <span class="er">&lt;number&gt;</span><span class="fu">,</span></span>
+<span id="cb12-16"><a href="#cb12-16" tabindex="-1"></a>    <span class="dt">&quot;distance_bin_width&quot;</span><span class="fu">:</span> <span class="er">&lt;number&gt;</span><span class="fu">,</span></span>
+<span id="cb12-17"><a href="#cb12-17" tabindex="-1"></a>    <span class="dt">&quot;coordinate_bin_width&quot;</span><span class="fu">:</span> <span class="er">&lt;number&gt;</span><span class="fu">,</span></span>
+<span id="cb12-18"><a href="#cb12-18" tabindex="-1"></a>    <span class="dt">&quot;num_epsilon_bins&quot;</span><span class="fu">:</span> <span class="er">&lt;integer&gt;</span><span class="fu">,</span></span>
+<span id="cb12-19"><a href="#cb12-19" tabindex="-1"></a>    <span class="dt">&quot;num_rlzs_disagg&quot;</span><span class="fu">:</span> <span class="er">&lt;integer&gt;</span></span>
+<span id="cb12-20"><a href="#cb12-20" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb12-21"><a href="#cb12-21" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p><code>job.erf</code>, <code>job.calculation.truncation_level</code>,
+<code>job.general.random_seed</code> and <code>job.logic_tree</code>
+follow the rules of the classical block (§2). The probabilities
+<code>poes_disagg</code> come from the <code>IT_*.ini</code> of
+<code>ssmDir</code> (§2.1), and <code>num_rlzs_disagg</code> too when
+that file declares it.</p>
+<p>The template keeps the expected OpenQuake disaggregation sections
+explicit. <code>esteva</code> validates the top-level frame,
+<code>imtl</code>, and the presence of <code>job.disaggregation</code>;
+OpenQuake validates the remaining job.ini semantics.</p>
+<p><code>job.output</code> carries only <code>export_dir</code> for
+disaggregation (no <code>mean</code>, <code>std</code>, etc.: those are
+classical-only).</p>
+<p><code>job.logic_tree</code> is optional here as in classical mode;
+when present it controls the generated <code>[logic_tree]</code>
+<code>number_of_logic_tree_samples</code> /
+<code>max_potential_paths</code> values.</p>
+<p><code>sourceDisagg</code> block (top-level) is FORBIDDEN in
+disaggregation mode (pack fails).</p>
+<p>Disaggregation runs at a single rock Vs30 (default 760). To run it at
+a different rock value, set an optional top-level
+<code>&quot;vs30&quot;: &lt;int&gt;</code> on the disaggregation calc.json
+(default <code>760</code> if omitted). The pack writes a single zip per
+<code>(modelID, siteID)</code>; there is no VS30 cartesian sweep over
+disaggregation.</p>
+<div id="disagg_outputs-allowed-tokens" class="section level3">
+<h3>4.1 <code>disagg_outputs</code> allowed tokens</h3>
+<p>OpenQuake accepts a comma-separated string of tokens combining
+<code>{Mag, Dist, Lon, Lat, TRT, Eps}</code>. Common values:</p>
+<ul>
+<li><code>&quot;Mag_Dist&quot;</code></li>
+<li><code>&quot;Mag_Dist_Eps&quot;</code></li>
+<li><code>&quot;Mag_Dist_TRT&quot;</code></li>
+<li><code>&quot;Lon_Lat&quot;</code></li>
+<li><code>&quot;Lon_Lat_TRT&quot;</code></li>
+<li><code>&quot;Mag_Lon_Lat&quot;</code></li>
+<li><code>&quot;TRT&quot;</code></li>
+<li><code>&quot;TRT_Mag_Dist_Eps&quot;</code></li>
+</ul>
+<p>This schema accepts any well-formed combination and passes through to
+OpenQuake. See OpenQuake’s <code>disagg_outputs</code> documentation for
+the authoritative list.</p>
+</div>
+</div>
+<div id="examples" class="section level2">
+<h2>4. Examples</h2>
+<div id="classical" class="section level3">
+<h3>4.1 Classical</h3>
+<div class="sourceCode" id="cb13"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>  <span class="dt">&quot;modelID&quot;</span><span class="fu">:</span> <span class="st">&quot;modelA&quot;</span><span class="fu">,</span></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  <span class="dt">&quot;mode&quot;</span><span class="fu">:</span> <span class="st">&quot;classical&quot;</span><span class="fu">,</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>  <span class="dt">&quot;description&quot;</span><span class="fu">:</span> <span class="st">&quot;South America composite, eps=2.0&quot;</span><span class="fu">,</span></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>  <span class="dt">&quot;ssmDir&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;ssmDir&gt;&quot;</span><span class="fu">,</span></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>  <span class="dt">&quot;ssmFile&quot;</span><span class="fu">:</span> <span class="st">&quot;ssmLT_SAM.xml&quot;</span><span class="fu">,</span></span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>  <span class="dt">&quot;gmmDir&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;gmmDir&gt;&quot;</span><span class="fu">,</span></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>  <span class="dt">&quot;gmmFile&quot;</span><span class="fu">:</span> <span class="st">&quot;gmmLT_GMM.xml&quot;</span><span class="fu">,</span></span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a>  <span class="dt">&quot;TRT&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;ASC&quot;</span><span class="fu">:</span> <span class="st">&quot;ASC&quot;</span><span class="fu">,</span> <span class="dt">&quot;SCC&quot;</span><span class="fu">:</span> <span class="st">&quot;SCC&quot;</span><span class="fu">,</span> <span class="dt">&quot;SIF&quot;</span><span class="fu">:</span> <span class="st">&quot;SIF&quot;</span><span class="fu">,</span> <span class="dt">&quot;SIS&quot;</span><span class="fu">:</span> <span class="st">&quot;SIS&quot;</span><span class="fu">},</span></span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a>  <span class="dt">&quot;imtl&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;min&quot;</span><span class="fu">:</span> <span class="dv">1e-5</span><span class="fu">,</span> <span class="dt">&quot;max&quot;</span><span class="fu">:</span> <span class="fl">5.0</span><span class="fu">,</span> <span class="dt">&quot;n&quot;</span><span class="fu">:</span> <span class="dv">40</span><span class="fu">},</span></span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a>  <span class="dt">&quot;poesExtra&quot;</span><span class="fu">:</span> <span class="st">&quot;0.00002 0.00001&quot;</span><span class="fu">,</span></span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a>  <span class="dt">&quot;job&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a>    <span class="dt">&quot;general&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;concurrent_tasks&quot;</span><span class="fu">:</span> <span class="dv">16</span><span class="fu">},</span></span>
+<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a>    <span class="dt">&quot;erf&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a>      <span class="dt">&quot;rupture_mesh_spacing&quot;</span><span class="fu">:</span> <span class="fl">2.0</span><span class="fu">,</span></span>
+<span id="cb13-16"><a href="#cb13-16" tabindex="-1"></a>      <span class="dt">&quot;complex_fault_mesh_spacing&quot;</span><span class="fu">:</span> <span class="fl">10.0</span><span class="fu">,</span></span>
+<span id="cb13-17"><a href="#cb13-17" tabindex="-1"></a>      <span class="dt">&quot;width_of_mfd_bin&quot;</span><span class="fu">:</span> <span class="fl">0.1</span><span class="fu">,</span></span>
+<span id="cb13-18"><a href="#cb13-18" tabindex="-1"></a>      <span class="dt">&quot;area_source_discretization&quot;</span><span class="fu">:</span> <span class="fl">5.0</span></span>
+<span id="cb13-19"><a href="#cb13-19" tabindex="-1"></a>    <span class="fu">},</span></span>
+<span id="cb13-20"><a href="#cb13-20" tabindex="-1"></a>    <span class="dt">&quot;calculation&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb13-21"><a href="#cb13-21" tabindex="-1"></a>      <span class="dt">&quot;minimum_magnitude&quot;</span><span class="fu">:</span> <span class="fl">4.5</span><span class="fu">,</span></span>
+<span id="cb13-22"><a href="#cb13-22" tabindex="-1"></a>      <span class="dt">&quot;maximum_distance&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;default&quot;</span><span class="fu">:</span> <span class="fl">1000.0</span><span class="fu">},</span></span>
+<span id="cb13-23"><a href="#cb13-23" tabindex="-1"></a>      <span class="dt">&quot;truncation_level&quot;</span><span class="fu">:</span> <span class="fl">2.0</span></span>
+<span id="cb13-24"><a href="#cb13-24" tabindex="-1"></a>    <span class="fu">},</span></span>
+<span id="cb13-25"><a href="#cb13-25" tabindex="-1"></a>    <span class="dt">&quot;output&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb13-26"><a href="#cb13-26" tabindex="-1"></a>      <span class="dt">&quot;mean&quot;</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
+<span id="cb13-27"><a href="#cb13-27" tabindex="-1"></a>      <span class="dt">&quot;std&quot;</span><span class="fu">:</span> <span class="kw">false</span><span class="fu">,</span></span>
+<span id="cb13-28"><a href="#cb13-28" tabindex="-1"></a>      <span class="dt">&quot;individual_curves&quot;</span><span class="fu">:</span> <span class="kw">false</span><span class="fu">,</span></span>
+<span id="cb13-29"><a href="#cb13-29" tabindex="-1"></a>      <span class="dt">&quot;hazard_maps&quot;</span><span class="fu">:</span> <span class="kw">false</span><span class="fu">,</span></span>
+<span id="cb13-30"><a href="#cb13-30" tabindex="-1"></a>      <span class="dt">&quot;uniform_hazard_spectra&quot;</span><span class="fu">:</span> <span class="kw">true</span></span>
+<span id="cb13-31"><a href="#cb13-31" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb13-32"><a href="#cb13-32" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb13-33"><a href="#cb13-33" tabindex="-1"></a>  <span class="dt">&quot;sourceDisagg&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;enabled&quot;</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span> <span class="dt">&quot;vs30&quot;</span><span class="fu">:</span> <span class="dv">760</span><span class="fu">}</span></span>
+<span id="cb13-34"><a href="#cb13-34" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+</div>
+<div id="disaggregation-independent-of-any-classical" class="section level3">
+<h3>4.2 Disaggregation (independent of any classical)</h3>
+<div class="sourceCode" id="cb14"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  <span class="dt">&quot;modelID&quot;</span><span class="fu">:</span> <span class="st">&quot;modelA&quot;</span><span class="fu">,</span></span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  <span class="dt">&quot;mode&quot;</span><span class="fu">:</span> <span class="st">&quot;disaggregation&quot;</span><span class="fu">,</span></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>  <span class="dt">&quot;description&quot;</span><span class="fu">:</span> <span class="st">&quot;South America Mag_Dist disagg, eps=2.0&quot;</span><span class="fu">,</span></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>  <span class="dt">&quot;ssmDir&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;ssmDir&gt;&quot;</span><span class="fu">,</span></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>  <span class="dt">&quot;ssmFile&quot;</span><span class="fu">:</span> <span class="st">&quot;ssmLT_SAM.xml&quot;</span><span class="fu">,</span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>  <span class="dt">&quot;gmmDir&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;gmmDir&gt;&quot;</span><span class="fu">,</span></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>  <span class="dt">&quot;gmmFile&quot;</span><span class="fu">:</span> <span class="st">&quot;gmmLT_GMM.xml&quot;</span><span class="fu">,</span></span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a>  <span class="dt">&quot;TRT&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;ASC&quot;</span><span class="fu">:</span> <span class="st">&quot;ASC&quot;</span><span class="fu">,</span> <span class="dt">&quot;SCC&quot;</span><span class="fu">:</span> <span class="st">&quot;SCC&quot;</span><span class="fu">,</span> <span class="dt">&quot;SIF&quot;</span><span class="fu">:</span> <span class="st">&quot;SIF&quot;</span><span class="fu">,</span> <span class="dt">&quot;SIS&quot;</span><span class="fu">:</span> <span class="st">&quot;SIS&quot;</span><span class="fu">},</span></span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a>  <span class="dt">&quot;imtl&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;min&quot;</span><span class="fu">:</span> <span class="dv">1e-5</span><span class="fu">,</span> <span class="dt">&quot;max&quot;</span><span class="fu">:</span> <span class="fl">5.0</span><span class="fu">,</span> <span class="dt">&quot;n&quot;</span><span class="fu">:</span> <span class="dv">40</span><span class="fu">},</span></span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a>  <span class="dt">&quot;job&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a>    <span class="dt">&quot;general&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;concurrent_tasks&quot;</span><span class="fu">:</span> <span class="dv">16</span><span class="fu">},</span></span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a>    <span class="dt">&quot;calculation&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a>      <span class="dt">&quot;minimum_magnitude&quot;</span><span class="fu">:</span> <span class="fl">4.5</span><span class="fu">,</span></span>
+<span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a>      <span class="dt">&quot;maximum_distance&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;default&quot;</span><span class="fu">:</span> <span class="fl">1000.0</span><span class="fu">},</span></span>
+<span id="cb14-16"><a href="#cb14-16" tabindex="-1"></a>      <span class="dt">&quot;truncation_level&quot;</span><span class="fu">:</span> <span class="fl">2.0</span></span>
+<span id="cb14-17"><a href="#cb14-17" tabindex="-1"></a>    <span class="fu">},</span></span>
+<span id="cb14-18"><a href="#cb14-18" tabindex="-1"></a>    <span class="dt">&quot;output&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;export_dir&quot;</span><span class="fu">:</span> <span class="st">&quot;outputs/&quot;</span><span class="fu">},</span></span>
+<span id="cb14-19"><a href="#cb14-19" tabindex="-1"></a>    <span class="dt">&quot;disaggregation&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb14-20"><a href="#cb14-20" tabindex="-1"></a>      <span class="dt">&quot;disagg_outputs&quot;</span><span class="fu">:</span> <span class="st">&quot;Mag_Dist&quot;</span><span class="fu">,</span></span>
+<span id="cb14-21"><a href="#cb14-21" tabindex="-1"></a>      <span class="dt">&quot;imts&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;PGA&quot;</span><span class="ot">,</span> <span class="st">&quot;SA(0.10)&quot;</span><span class="ot">,</span> <span class="st">&quot;SA(0.20)&quot;</span><span class="ot">,</span> <span class="st">&quot;SA(0.50)&quot;</span><span class="ot">,</span> <span class="st">&quot;SA(1.00)&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb14-22"><a href="#cb14-22" tabindex="-1"></a>      <span class="dt">&quot;mag_bin_width&quot;</span><span class="fu">:</span> <span class="fl">0.25</span><span class="fu">,</span></span>
+<span id="cb14-23"><a href="#cb14-23" tabindex="-1"></a>      <span class="dt">&quot;distance_bin_width&quot;</span><span class="fu">:</span> <span class="fl">12.5</span><span class="fu">,</span></span>
+<span id="cb14-24"><a href="#cb14-24" tabindex="-1"></a>      <span class="dt">&quot;coordinate_bin_width&quot;</span><span class="fu">:</span> <span class="fl">1.0</span><span class="fu">,</span></span>
+<span id="cb14-25"><a href="#cb14-25" tabindex="-1"></a>      <span class="dt">&quot;num_epsilon_bins&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
+<span id="cb14-26"><a href="#cb14-26" tabindex="-1"></a>      <span class="dt">&quot;num_rlzs_disagg&quot;</span><span class="fu">:</span> <span class="dv">50</span></span>
+<span id="cb14-27"><a href="#cb14-27" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb14-28"><a href="#cb14-28" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb14-29"><a href="#cb14-29" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+</div>
+</div>
+<div id="validation-rules" class="section level2">
+<h2>5. Validation rules</h2>
+<ol style="list-style-type: decimal">
+<li><code>modelID</code>: <code>^[a-zA-Z][a-zA-Z0-9_-]*$</code>. Matches
+filename basename. Must be unique within
+<code>calcs/&lt;mode&gt;/</code>.</li>
+<li><code>mode</code>: equals parent directory name. Both checked at
+pack.</li>
+<li><code>gmmDir</code>: tilde-expanded path, must resolve to an
+existing directory at pack time. <code>ssmDir</code> is additionally
+required and resolved for classical/disaggregation.</li>
+<li><code>ssmFile</code>: required for classical/disaggregation and must
+exist within <code>ssmDir</code>.</li>
+<li><code>TRT</code>: keys in
+<code>{ASC, SCC, SIF, SIS, SIS30, SIS55}</code>; for
+classical/disaggregation, exactly the regions of the sources
+(§1.1).</li>
+<li>For classical/disaggregation, <code>imtl.min &lt; imtl.max</code>,
+<code>imtl.n &gt;= 2</code>.</li>
+<li><code>job.calculation.maximum_distance</code> and
+<code>truncation_level</code> must be valid for the selected OpenQuake
+calculation mode. Scenario specs may use
+<code>truncation_level = 0.0</code>.</li>
+<li><code>job.disaggregation</code> required for
+<code>mode=disaggregation</code>, forbidden for
+<code>mode=classical</code>.</li>
+<li><code>sourceDisagg.enabled = true</code> only allowed when
+<code>mode=classical</code>.</li>
+<li>Required top-level fields per §1 and scenario fields per §3 are
+validated by <code>esteva</code>. Remaining <code>job</code> block
+semantics are written to <code>job.ini</code> and validated by OpenQuake
+when checked or run.</li>
+<li>For classical/disaggregation, the recipe does not declare
+<code>investigation_time</code>, <code>poes</code>,
+<code>poes_disagg</code> or <code>iml_disagg</code>;
+<code>poesExtra</code>, when present, is one text of distinct
+probabilities; each key of <code>job.erf</code> holds a single value
+(§2, §2.1).</li>
+</ol>
+<p>Pack fails fast on <code>esteva</code> frame/schema violations with
+an explicit field path when the runtime validates that path.</p>
+</div>
+<div id="what-is-not-in-modelid.json" class="section level2">
+<h2>6. What is NOT in <code>&lt;modelID&gt;.json</code></h2>
+<ul>
+<li><strong>Site identity</strong> (<code>lon</code>, <code>lat</code>,
+<code>vs30</code>, <code>siteID</code>) → lives in
+<code>site.json</code>. See the <a href="site-spec.html">site
+spec</a>.</li>
+<li><strong>Investigation time and probabilities</strong> of a classical
+or disaggregation calculation → the <code>IT_*.ini</code> of
+<code>ssmDir</code>; the recipe extends the probabilities only with
+<code>poesExtra</code> (§2.1).</li>
+<li><strong>Workflow / runtime</strong> (process steps and server URL) →
+CLI flags or workspace config.</li>
+<li><strong>Hidden defaults from a catalog</strong>: there is no second
+project policy file. <code>esteva</code> writes the explicit
+<code>job</code> block plus documented derived fields
+(<code>source_model_logic_tree_file</code>,
+<code>gsim_logic_tree_file</code>, IMT grids, site model fields, the
+investigation time and the probabilities of the <code>IT_*.ini</code>,
+the default values of <code>ERF</code> and <code>TRUNCATION</code>, and
+the persisted identity tokens <code>VS30s</code>, <code>OQT_MODE</code>
+and <code>OQT_SIG</code>).</li>
+<li><strong>Reference to another calc</strong> (e.g. classical parent
+for disagg): NOT here. Disagg runs its own classical phase inline. (If a
+parent-link feature is added later, it will be a new optional field, not
+a hidden coupling.)</li>
+</ul>
+</div>
+<div id="library-functions" class="section level2">
+<h2>7. Library functions</h2>
+<p>The library reads and writes these files with its own functions.
+<code>writeSpecificationTemplate(kind, ID, siteID, target, force, root)</code>
+writes a template of the package into the <code>path.calcs</code>
+directory of the project contract; <code>esteva init</code> calls it. No
+template carries <code>job.erf</code>; the classical and disaggregation
+templates carry no <code>investigation_time</code>, <code>poes</code>,
+<code>poes_disagg</code>, <code>truncation_level</code> or
+<code>random_seed</code>; the scenario template leaves the geometry and
+mechanism of <code>ruptureBase</code>, <code>random_seed</code>,
+<code>truncation_level</code> and
+<code>number_of_ground_motion_fields</code> as <code>null</code>. The
+function names the keys to complete and, for a classical or
+disaggregation recipe, the <code>IT_*.ini</code> of <code>ssmDir</code>
+and the default values of <code>job.erf</code> and
+<code>truncation_level</code>.
+<code>readCalculationSpecification(path, siteID)</code> returns the
+validated recipe and its normalized path; it stops with the file name
+and the key when:</p>
+<ul>
+<li>a value of the recipe is <code>null</code>, a template value left
+incomplete;</li>
+<li>a classical or disaggregation recipe declares
+<code>job.calculation.investigation_time</code>,
+<code>job.output.poes</code>,
+<code>job.disaggregation.poes_disagg</code> or
+<code>job.disaggregation.iml_disagg</code>, its <code>poesExtra</code>
+is not one text of distinct probabilities in (0, 1) separated by spaces,
+or a key of its <code>job.erf</code> holds more than one value;</li>
+<li>a scenario or gmpe recipe declares <code>poesExtra</code>;</li>
+<li>a classical or disaggregation recipe declares
+<code>job.site_params</code> or <code>job.geometry</code>, which the
+packer writes, or keys of <code>job.logic_tree</code> other than
+<code>number_of_logic_tree_samples</code> and
+<code>max_potential_paths</code>;</li>
+<li>a scenario recipe lacks <code>rake</code> or <code>msr</code> in
+both <code>ruptureBase</code> and a variant, lacks
+<code>random_seed</code> in <code>job.calculation</code>, or declares
+<code>job.site_params</code>;</li>
+<li>a gmpe recipe lacks <code>rupture.rake</code>,
+<code>rupture.strike</code>, <code>rupture.dip</code> or
+<code>rupture.msr</code>;</li>
+<li>a declared intensity measure is neither <code>PGA</code> nor
+<code>SA(T)</code>, or the recipe uses the key
+<code>intensityMeasureTypes</code>.</li>
+</ul>
+<p>In the <code>job.ini</code> that the library builds from a classical
+or disaggregation recipe, the investigation time and the probabilities
+are those of the <code>IT_*.ini</code> of <code>ssmDir</code> with
+<code>poesExtra</code> appended, the keys of <code>job.erf</code> beyond
+the four of <code>ERF</code> follow them in the order of the recipe, and
+each section of <code>job</code> without a place in §2 and §4 follows
+<code>[output]</code>, with its keys in the order of the recipe (<a href="https://kanameishi.github.io/esteva/articles/esteva-impl-packaging.html#sec-esteva-impl-packaging-job">Packaging,
+package signature and server authority</a>). <code>esteva pack</code>
+builds that <code>job.ini</code>: it calls <code>packOpenQuake()</code>,
+which reads the recipe with
+<code>readCalculationSpecification()</code>.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

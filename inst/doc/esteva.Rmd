@@ -1,0 +1,101 @@
+---
+title: "Hazard products from explicit inputs"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hazard products from explicit inputs}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+library(esteva)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+The R package receives tables and returns hazard products. The `esteva`
+command owns project selection, server URLs and output files.
+There is no engine run, installation or network access in this example.
+The teaching tables are synthetic fixtures, not site estimates.
+
+## Ground-motion distributions
+
+A mixture carries period `Tn` in seconds, component identity `k`, natural-log
+acceleration mean `muLn`, log standard deviation `sigmaLn` and weight `w`.
+Weights sum to one at each period. PGA uses `Tn = 0`; acceleration is in g.
+
+```{r mixture}
+Gmm <- data.frame(Tn = c(0, 1), k = "0:Example",
+                  muLn = log(c(.3, .1)), sigmaLn = .5, w = 1)
+Rock <- summarizeMixtureSpectrum(Gmm, nodes = FALSE)
+head(Rock$report)
+summarizeGMMSpectra(Gmm)
+```
+
+The report contains seven quantiles and an analytic mean. MCE processing
+combines probability populations before computing quantiles. It does not
+average component quantiles. At 760 m/s the reference identity is retained.
+`AF` is a statistic of the amplification-ratio distribution; multiplying
+matching `Sa` and `AF` quantiles need not reproduce `SaF`.
+
+## Probabilistic and design products
+
+`buildAEPTables()` consumes the hazard curves that the `aep` processing
+step imports from OpenQuake exports. `buildUHSTable()` composes the direct OpenQuake and
+site-response branches with an explicit weight. `buildMCETable()` composes
+scenario branches and forms their envelope; `buildASCETable()` combines the
+probabilistic and deterministic products.
+
+Site response at a Vs30 other than the reference (`summarizeSiteMixture()` and the
+`buildUHSTable()` site branch) uses the `newmark` package, an import of `esteva`.
+
+```{r composition}
+if (requireNamespace("newmark", quietly = TRUE)) {
+  Fixture <- readRDS(system.file("extdata", "products.rds", package = "esteva"))
+  Product <- buildUHSTable(Fixture$uhs$rock, Fixture$uhs$direct270,
+                           modelID = "M", siteID = "S", VS30 = 270, OQWeight = .35)
+  print(head(Product$UHSTable))
+  print(head(buildASCETable(UHS = Fixture$mcer$uhs, MCE = Fixture$mcer$mce,
+                            scenario = Fixture$mcer$scenario)))
+}
+```
+
+DEQ applies a fixed criterion table with stated approximations.
+It does not certify a design against a standard. Consult `?buildDEQTable` and
+`?buildASCETable` for their precise conventions and limits.
+
+```{r deq}
+UHS <- readRDS(system.file("extdata", "deq.rds", package = "esteva"))
+head(buildDEQTable(UHS))
+```
+
+## Sources and disaggregation
+
+Annual exceedance rate is distinct from probability over an investigation
+duration. Sources merge by their provider identity while preserving the sum
+of their rates. Selection/truncation is returned as provenance.
+
+```{r sources}
+Rates <- data.frame(source_id = c("A:1", "A:2"), imt = "PGA",
+                    iml = .1, afoe = c(.01, .02))
+buildAEPSTable(Rates, IT = 50, modelID = "M", siteID = "S",
+               VS30 = 760, lon = -70, lat = -30)
+```
+
+`buildRMwTable()` remeshes magnitude-distance contributions and normalizes within
+each hazard level. `readSRMw()` reads the dedicated source-disaggregation ZIP,
+including calculation ID, exact OpenQuake metadata and units. `buildSSMTable()`
+assembles source parameters and distances calculated by hazardlib.
+
+## File and engine boundaries
+
+`readScenarioExports()` reads an explicitly selected extracted scenario directory.
+`readCalculationSpecification()` validates a calculation specification. `packOpenQuake()` writes
+input ZIPs to the supplied directory, replacing matching packages; its help
+documents staging and failure effects. Scenario preparation requires a
+Python interpreter with hazardlib. It does not start an engine calculation.
+
+`submitCalculations()` and `extractCalculations()`, which `esteva run` and
+`esteva extract` call, reach the OpenQuake server by HTTP. The caller names
+the server; a calculation ID belongs to that server. The package signature
+`OQT_SIG` links a package with its calculations on the server, and no local
+calculation record is kept.

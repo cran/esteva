@@ -1,0 +1,34 @@
+#,,"generated_by='OpenQuake engine 3.26.2', start_date='2026-10-15T03:55:41', checksum=2655583311"
+rlz_id,branch_path,weight
+0,"[CanadaSHM6_StableCrust_NGAEast]
+submodel = """"01""""",7.5700000e-02
+1,"[CanadaSHM6_StableCrust_NGAEast]
+submodel = """"02""""",6.4599998e-02
+2,"[CanadaSHM6_StableCrust_NGAEast]
+submodel = """"03""""",5.5100001e-02
+3,"[CanadaSHM6_StableCrust_NGAEast]
+submodel = """"04""""",2.4300000e-02
+4,"[CanadaSHM6_StableCrust_NGAEast]
+submodel = """"05""""",2.7700000e-02
+5,"[CanadaSHM6_StableCrust_NGAEast]
+submodel = """"06""""",4.8900001e-02
+6,"[CanadaSHM6_StableCrust_NGAEast]
+submodel = """"07""""",3.6550000e-02
+7,"[CanadaSHM6_StableCrust_NGAEast]
+submodel = """"08""""",3.4899998e-02
+8,"[CanadaSHM6_StableCrust_NGAEast]
+submodel = """"09""""",3.3300001e-02
+9,"[CanadaSHM6_StableCrust_NGAEast]
+submodel = 10",1.7200001e-02
+10,"[CanadaSHM6_StableCrust_NGAEast]
+submodel = 11",3.6950000e-02
+11,"[CanadaSHM6_StableCrust_NGAEast]
+submodel = 12",2.6400000e-02
+12,"[CanadaSHM6_StableCrust_NGAEast]
+submodel = 13",1.8400000e-02
+13,"[CanadaSHM6_StableCrust_AA13]
+submodel = """"high""""",1.5000001e-01
+14,"[CanadaSHM6_StableCrust_AA13]
+submodel = """"central",2.5000000e-01
+15,"[CanadaSHM6_StableCrust_AA13]
+submodel = """"low""""",1.0000000e-01

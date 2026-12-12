@@ -1,0 +1,19 @@
+{
+  "source": "var/hazard5-oracle-20261017/projects/AR-M2V4D/data/hazard/tables (frozen AR-M2V4D oracle, hazard 0.2.1)",
+  "sourceSHA256": {
+    "UHSTable.Rds": "f05385d8426c4ade1b6f9d803c8ff20b5c666f8dd570530e0dea0827ee996055",
+    "MCETable.Rds": "9e9a6b8c4dfdaaa67daec504cc75da8a1bd429bb29acc2f77a8fad2aed0530ae",
+    "ScenarioTable.Rds": "962d4ac341b8db8c2191f1872acaaa458b3b281748536fa1118620ab8d6bad30"
+  },
+  "selection": {
+    "uhs": "UHSTable rows with Vs30 in {270, 760}",
+    "mce": "MCETable rows with Vs30 in {270, 760} and p = 0.84",
+    "scenario": "ScenarioTable, all rows"
+  },
+  "attributes": "oqt and index removed; data and column order unchanged",
+  "rows": {
+    "uhs": 12288,
+    "mce": 518,
+    "scenario": 2
+  }
+}

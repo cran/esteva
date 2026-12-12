@@ -1,0 +1,295 @@
+---
+title: "Command-line interface"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Command-line interface}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+The module's repository installer installs the R library and the `esteva`
+command together (Installation below).
+
+The `esteva` command runs the operations of the installed `esteva` R package.
+Each operation is an entry of the registry `api/operations.json` of the
+package, which names the exported function the operation calls, its
+arguments with their kinds, its result and its effects; `esteva --operations`
+prints that registry, and the command dispatches only what it declares. The
+verbs `init`, `pack`, `run`, `extract`, `info`, `webui`, `check`, `process`,
+`products` and `query` take their arguments from options, `doctor` diagnoses
+the installation, and every other operation is named as its function and
+reads its arguments from a JSON file. Calculations on an OpenQuake engine use
+its HTTP API.
+
+## Installation
+
+From the checkout root, the public entry builds the R package from `lib/`,
+installs it into the invoking user's R library (`R_LIBS_USER`, or
+`--library DIR`) and installs the command under `/usr/local` (or
+`--prefix DIR`). On macOS and Linux the installation of the command uses
+`sudo`; the R library operations run as the invoking user.
+
+```sh
+sudo bash install/install.sh
+```
+
+`--check` checks the requirements and the destinations without installing.
+Running the installer again replaces a recorded installation after one
+confirmation (`--yes` skips it). The installer writes the launcher,
+`libexec/esteva` and a receipt that records each installed file with its
+hash. `bash install/uninstall.sh`, under `sudo` for a system prefix, removes
+the recorded command and never removes the R package. On Windows,
+`install/install.ps1` takes the equivalent `-Library` and `-Prefix` options
+and installs under `%LOCALAPPDATA%\Programs` by default; `bin/esteva.ps1`
+serves PowerShell and `bin/esteva.cmd` serves CMD.
+
+The package imports `newmark` at the version that `DESCRIPTION` declares, and
+`newmark` must be installed before `esteva`. The server verbs need Python 3 and `curl` on `PATH`; `info`
+also needs NumPy in that Python. A scenario package and the `gmpe` and `ssm`
+steps need a Python interpreter with OpenQuake hazardlib: `ESTEVA_PYTHON`, the
+virtual environment of `OQ_VENV`, the newest `~/opt/openquake/oq-*/.venv`, or
+`python3` on `PATH`, in that order, checked by importing hazardlib.
+
+## Invocation
+
+```text
+esteva OPERATION INPUT.json [--output FILE]
+esteva OPERATION --help
+esteva init KIND ID [--site SITE] [--target PATH] [--force] [--root DIR]
+esteva pack --site PATH --calc PATH [--vs30 LIST] [--run-dir DIR] [--dry-run] [--root DIR]
+esteva run (--server URL | --ssh HOST) [--mode MODE] [--model LIST] [--site LIST] [--vs30 LIST] [--force] [--run-dir DIR] [--root DIR]
+esteva extract (--server URL | --ssh HOST) [--mode MODE] [--model LIST] [--site LIST] [--vs30 LIST] [--calc-id ID] [--replace] [--run-dir DIR] [--output-dir DIR] [--root DIR]
+esteva extract --list (--server URL | --ssh HOST) [--mode MODE] [--model LIST] [--site LIST] [--vs30 LIST] [--run-dir DIR] [--root DIR]
+esteva info ID (--server URL | --ssh HOST) [--run-dir DIR] [--root DIR]
+esteva webui (--server URL | --ssh HOST) [--skip-browser]
+esteva check (--server URL | --ssh HOST)
+esteva process [CONFIG] [--root DIR] [--steps LIST | --all] [--model LIST] [--site LIST] [--vs30 LIST] [--dry-run]
+esteva products [CONFIG] [--root DIR]
+esteva query TABLE [CONFIG] [--root DIR] [--model M] [--site S] [--vs30 V] [--where COL=V1,V2]... [--columns LIST] [--output FILE]
+esteva doctor
+esteva --operations
+esteva --version
+esteva --help
+```
+
+`esteva --help`, and `esteva` alone, print this summary without loading the
+R package. `esteva OPERATION --help` prints the entry of the registry: the
+call, the arguments with their kinds, the result and the effects, and for a
+verb its options. `esteva --version` prints two lines: the package and its
+version, then `build:` with the commit of the installed sources that the
+installer recorded, `-dirty` when they were not committed, or `unknown`.
+
+| Verb | Function | Result on stdout |
+| --- | --- | --- |
+| `init` | `writeSpecificationTemplate()` | the path written |
+| `pack` | `packOpenQuake()` | the effects record: one row per package |
+| `run` | `submitCalculations()` | one row per selected package, with its calculation and status |
+| `extract` | `extractCalculations()` | one row per file published, moved to `legacy/` or skipped |
+| `extract --list` | `listCalculations()` | one row per selected package and server calculation |
+| `info` | `describeCalculation()` | the calculation, its stored parameters and the packages that carry its signature |
+| `webui` | `openServer()` | the checked URL |
+| `check` | `describeServer()` | the server, its engine version and the dependencies of the client |
+| `process` | `processProject()` | the effects record: one row per published file |
+| `products` | `listProjectTables()` | one row per product file of the project |
+| `query` | `queryProjectTable()` | the selected rows of one product table |
+| `doctor` | `describeModule()` | the report of the checks of the installation |
+
+`esteva doctor` diagnoses the installation without repairs and takes no
+arguments. Its report has one check per requirement, each with its status
+(`ok`, `warn` or `fail`) and a detail: `library`, `exports`, `packages`,
+`tools` and `receipt` are required, while `hazardlib`, the interpreter with
+OpenQuake hazardlib that the `gmpe` and `ssm` steps and the scenario packages
+need, and `zip`, the zip program of `pack`, warn instead of failing. The
+command exits 1 when a required check fails; `esteva doctor --help` lists the
+checks.
+
+## Operations of the functions
+
+`esteva fitLognormalSpectrum spectrum.json` calls `fitLognormalSpectrum()`
+with the arguments of the JSON object in `spectrum.json`; the name is case
+sensitive. The keys of the object are argument names of the function: an
+omitted argument with a default keeps it, and an omitted required argument,
+an unknown key, a repeated key or a value of the wrong kind is a usage
+error. Each argument has the kind that the registry declares:
+
+| Kind | JSON value |
+| --- | --- |
+| `number` | a number or an array of numbers; null is `NA` |
+| `integer` | a whole number or an array of them, written 3 or 3.0 |
+| `text` | a string or an array of strings; null is `NA` |
+| `logical` | true or false |
+| `table` | an array of row objects; the registry declares the type of the known columns and whether each admits null |
+| `tables` | an array of tables, or an object of tables named by member |
+| `named` | an object of numbers |
+| `namedText` | an object of arrays of strings |
+| `numberOrNull` | a number or an array of numbers; null is `NULL` |
+| `rds` | a file reference `{"file": "FILE.rds"}` to an R object |
+| `path` | a path, relative to the directory of the JSON file |
+
+A table, a member of `tables` or an `rds` argument may be a file reference
+`{"file": PATH}`, relative to the directory of the JSON file: a `.rds` file is
+read with `readRDS()`, a `.csv` file with `data.table::fread()` and the column
+classes of the registry, and a `.json` file holds the rows. The tables that
+`readHazardCurves` and `readDisaggregation` return, which reach millions of
+rows in a project, go to `buildAEPTables` and `buildRMwTable` as references to
+the `.rds` files written with `--output`. Some entries carry an example
+`INPUT.json`, which their help prints.
+
+The result goes to stdout as JSON: a table as an array of row objects,
+written in blocks of 100000 rows, a list or a named vector as an object, a
+single value as a scalar, `NA` as null, finite numbers with 17 significant
+digits and times in ISO 8601 UTC. A result that holds `Inf`, `-Inf` or `NaN`
+is refused in JSON, as `convertPOE` at a POE of 0 or 1, and is written with
+`--output FILE.rds`. `--output FILE` must not exist and is never replaced; its
+extension selects `.json`, `.rds` (the exact R object) or `.csv` (a table).
+`readScenarioExports` returns R objects and requires `--output FILE.rds`.
+
+## Streams, messages and exit status
+
+stdout carries only results: the help, the version, the registry and the
+JSON of an operation. The launcher renders on stderr the notes, progress
+lines, details, warnings and errors that the library signals as conditions:
+on a terminal each line starts with a symbol (`i`, `>`, `.`, `!` or `x`),
+colored unless `NO_COLOR` is set and not empty; off a terminal the line is
+the text alone, with `warning: ` before a warning. `--verbose` and `--quiet`,
+anywhere before a `--` argument, show the detail lines with the fields `operation`,
+`phase`, `unit`, `path`, `count` and `total`, or hide the notes, progress and
+details; given together, `--quiet` prevails. The Python client of the server
+verbs writes its own progress lines, `Server:` and `SSH tunnel:`, on stderr.
+
+| Situation | Output | Status |
+| --- | --- | --- |
+| success, with or without warnings | the result on stdout | 0 |
+| usage error: unknown operation, option or process step, repeated option, both or neither of `--server` and `--ssh`, `--steps` with `--all`, a missing or invalid `INPUT.json`, a value of the wrong kind, an existing `--output`, a result that JSON cannot hold | `esteva: MESSAGE` on stderr | 2 |
+| failure of the operation | `esteva: MESSAGE` on stderr, followed by the R version and the package found unless the error carries the class `moduleFailure` | 1 |
+| `process`, `pack` or `extract` that fail after publishing | the record of what was published on stdout and the message on stderr | 1 |
+| `run` with results from some cells and a failure in another | the available results on stdout and the message on stderr | 1 |
+| `doctor` with a required check that fails | the report on stdout | 1 |
+| interrupt | the message of the interrupted operation | 130 |
+
+## Servers
+
+`run`, `extract`, `info`, `webui` and `check` take exactly one of
+`--server URL`, an HTTP(S) base URL, and `--ssh HOST`, an alias of the SSH
+configuration. With `--ssh` the client reads the user, host and port of the
+alias with `ssh -G`, reads over SSH the start line of the unit
+`openquake-webui.service`, takes from it the endpoint of `oq webui start`
+(`127.0.0.1:8800` when it declares none), and opens a temporary tunnel to a
+free local port, which it closes at the end, on failure or on an interrupt.
+An alias with forwarding rules of its own is rejected. The server identity
+that names the cell locks and the extraction receipts is
+`ssh://<user>@<host>:<port>/<remote endpoint>`; the local port of the tunnel
+is not part of it. Each result row carries `server`, the effective server,
+and `serverSource`, the origin of its resolution.
+
+The server decides each cell. A package carries the signature `OQT_SIG` in
+the description of its `job.ini`, and the server's calculations whose
+description carries it decide whether the cell is done (`complete` or
+`shared`, with the export family the cell needs), unfinished (`created`,
+`submitted` or `executing`) or not done. No local calculation record is kept;
+`path.run/_remote/` holds only per-cell locks.
+
+`run` submits every selected package whose cell is not done and has no
+unfinished calculation, without waiting for it to finish; OpenQuake
+schedules the accepted jobs. A done cell is reported with the status
+`skipped` and an unfinished one with its status, without a new submission.
+`--force` repeats a done cell and never duplicates an unfinished one. `pack`
+writes a disaggregation as one package per probability, a part, and `run`
+submits the parts of a model and site one at a time: a part is reported with
+the status `waiting`, without a submission, while another part of its
+disaggregation is unfinished, and a later `run` submits it. A disaggregation
+package that holds several probabilities is not submitted. A cell
+that fails does not stop the others, and the run then fails naming every
+failed cell. A successful `run` means submission, not completed results: use
+`extract --list` or `info` to follow the calculations.
+
+`extract` publishes, for each selected package, the complete calculation with
+the highest identifier that carries its signature, under
+`<output>/<mode>/<model>/<site>/<Vs30>` (`<output>/disaggregation/<model>/<site>/<POE>`
+for a part of a disaggregation, `<output>/disaggregation/<model>/<site>` for a
+whole one), with its receipt `.oqt-remote.json`. A destination that
+holds the same server, cell and calculation with the recorded hashes is
+skipped. A destination of another producer stops the extraction, unless
+`--replace` first moves that generation to `<root>/legacy/`, with its path
+relative to the root and without replacing an existing file. `--calc-id ID`
+publishes that calculation: in the cell of the selected package whose
+signature it carries or, when no package under the run directory carries it,
+as a manual selection in the cell that `--mode classical` or
+`--mode disaggregation` and one `--model`, `--site` and `--vs30` name, when
+its `VS30s` and `OQT_MODE` marks name that cell. A cell without a complete
+calculation is a warning. A failure after a file was published or moved
+writes their rows on stdout and exits 1.
+
+`extract --list` reports each selected package with the calculations of its
+signature, publishing nothing. `info ID` reports the calculation, its stored
+parameters once it is complete and the packages that carry its signature.
+`webui` checks the server and opens its web interface unless
+`--skip-browser`; with `--ssh` the tunnel stays open until Ctrl-C. `check`
+reads the engine version and the calculation API and reports the paths of
+Python and `curl` and whether NumPy is available; it submits nothing.
+
+## Project data
+
+`init`, `pack`, `run`, `extract`, `info`, `process`, `products` and `query`
+take `--root DIR`, an existing project directory, by default the working
+directory. The project contract `esteva.json` at the root, or the CONFIG given
+to `process`, `products` and `query`, is parsed as data. Its `path` object
+names the directories `sites` and `calcs` of the specifications, `run` of the
+packages, `output` of the extracted exports and `uhs`, `mce`, `disagg` and
+`data` of the products; each key defaults to the directory of its name, and a
+relative directory resolves against the root. A key the contract does not
+define, at the top level or inside `path`, and a value of another JSON type
+stop the operation naming the contract.
+
+`init` writes a site specification into `path.sites` and a calculation into
+`path.calcs`; an explicit `--target` relative to the working directory keeps
+that meaning with `--root`. The `--site` and `--calc` of `pack` resolve
+against the root. `--run-dir`, for `pack`, `run`, `extract` and `info`, and
+`--output-dir`, for `extract`, override the contract for one invocation and
+resolve against the root when relative.
+
+Schemas: [site](site-spec.html), [calculation](calculation-spec.html).
+
+## Processing and products
+
+`process` runs the selected steps in the canonical order `aep`, `saep`,
+`srmw`, `rmw`, `mce`, `gmpe`, `ssm`, `uhs`, `mcer`, `deq`; without `--steps`,
+or with `--all`, it runs `aep,srmw,mce,uhs,mcer,deq`. SRMw skips when no
+selected package or export requests it. `TR.gmdp` and `uhsOQWeight`
+of the contract have no default: a selected step that reads one requires it.
+`--model`, `--site` and `--vs30` select the cells; only `aep`, `saep` and
+`srmw` read `--vs30`, and `mce` uses every extracted velocity of a cell.
+
+| Step | Main product |
+| --- | --- |
+| `aep` | `AEPTable`, direct UHS and rock calibration |
+| `saep` | `AEPSTable`, annual exceedance rates by source |
+| `srmw` | `SRMwTable`, source-resolved magnitude-distance disaggregation |
+| `rmw` | `RMwTable`, magnitude-distance contributions on the return periods |
+| `mce` | scenario mixtures, `ScenarioTable` and the MCE envelope |
+| `gmpe` | `GMPETable`, model and ensemble evaluation |
+| `ssm` | `SSMTable`, source parameters and distances |
+| `uhs` | composed UHS products |
+| `mcer` | `ASCETable` with MCER and design spectra |
+| `deq` | `DEQTable` with the design-criterion spectra |
+
+Each file is written to a temporary file beside its destination and renamed
+over it; there is no rollback of a group or of the run. The result is the
+effects record, one row per published file with `step`, `modelID`, `siteID`,
+`Vs30`, `product`, `path`, `action` (`writes` or `replaces`) and `rows`.
+`--dry-run` builds the products in memory, as a run does, and reports the
+destinations without writing. The contract, the steps and their failure
+policy are in [The process layer](https://kanameishi.github.io/esteva/articles/esteva-impl-process.html).
+
+`products` lists the product files under `path.uhs`, `path.mce`,
+`path.disagg` and `path.data` with their rows, columns, key and modification
+time. `query TABLE` returns the rows of one product table: without `--model`,
+`--site` and `--vs30` the global table, with them the leaf of that model,
+site and velocity; `--where COL=V1,V2`, repeated once per column, keeps the
+rows whose column takes one of the values, and `--columns LIST` selects and
+orders the columns ([Listing and querying products](https://kanameishi.github.io/esteva/articles/esteva-impl-query.html)).
+
+`ssm` reads every referenced source file without a size limit; a local
+resource policy sets `ESTEVA_SSM_MAX_MB` (decimal MB per source file), and a
+larger file stops the step before it publishes. Site and slope response
+(`ts`, `dn`, `kmax`) belong to the separate `newmark` product.

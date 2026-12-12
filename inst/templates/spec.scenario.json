@@ -1,0 +1,40 @@
+{
+  "modelID": "REPLACE_WITH_modelID",
+  "mode": "scenario",
+  "description": "REPLACE_WITH_description",
+  "gmmDir": "~/kashimaDB/openquake/gmm/TRT",
+  "TRT": {
+    "SIF": "SIF"
+  },
+  "ruptureBase": {
+    "lon": null,
+    "lat": null,
+    "dep": null,
+    "mag": null,
+    "rake": null,
+    "strike": null,
+    "dip": null,
+    "msr": null,
+    "occurrenceRate": 1.0,
+    "multiplicity": 1
+  },
+  "ruptureVariants": [
+    {}
+  ],
+  "job": {
+    "general": {
+      "concurrent_tasks": 0
+    },
+    "calculation": {
+      "random_seed": null,
+      "maximum_distance": {
+        "default": 1000.0
+      },
+      "truncation_level": null,
+      "number_of_ground_motion_fields": null
+    },
+    "output": {
+      "export_dir": "outputs/"
+    }
+  }
+}

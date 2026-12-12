@@ -1,0 +1,115 @@
+---
+title: "Site specification"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Site specification}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+A `site.json` declares the identity and physical properties of a single
+seismic hazard site (a measurement point). Multiple `site.json` files in
+a workspace describe multiple sites of the same project.
+
+This schema is used by `esteva init site` and `esteva pack`.
+
+In the library, `readSiteSpecification()` reads a site file, validates it with the
+rules 1 to 5 of &sect;3 and returns its six fields, with `vs30` as integers, and
+`writeSpecificationTemplate("site", ID)` writes the site template into the
+`path.sites` directory of the project contract. `esteva init site` calls
+`writeSpecificationTemplate`; the template leaves `lon` and `lat` as `null`,
+and `esteva pack` reads the site with `readSiteSpecification`, so a site
+without `lon` or `lat` stops it.
+
+## Naming convention
+
+Application-owned keys use camelCase. OpenQuake-owned keys retain their
+external spelling:
+
+- **Top-level `esteva` frame fields**: camelCase. These concepts belong to
+  `esteva`: `siteID`, `lon`, `lat`, `vs30`, `siteParamsModel`.
+- **Inside `siteParams` block**: snake_case verbatim from OpenQuake.
+  The block is a 1:1 sub-schema of OpenQuake's `[site_params]` section.
+
+`siteParamsModel` (Z1.0/Z2.5 regression family selector specific to `esteva`)
+lives at top-level, NOT inside `siteParams`, so the `siteParams` block
+remains pure OQ pass-through.
+
+## Location
+
+`esteva init site` writes the site file into the `path.sites` directory of
+the project contract `esteva.json`, where `esteva process` reads it. Without
+that key, the path is:
+
+```
+<workspace>/sites/<siteID>.json
+```
+
+The filename basename (without `.json`) MUST equal the `siteID` field
+inside the JSON. Pack fails fast if they differ.
+
+## Fields
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `siteID` | string | required | Workspace-unique identifier. Matches filename. |
+| `lon` | number | required | Longitude (decimal degrees, WGS84). |
+| `lat` | number | required | Latitude (decimal degrees, WGS84). |
+| `vs30` | array<int> | required | VS30 values (m/s) to sweep at this site. |
+| `siteParamsModel` | "hybrid" \| "japan" \| "california" \| "china" \| "italy" \| "turkey" | optional, default "hybrid" | Specific to `esteva`. Selects the Z1.0/Z2.5 regression family used while packing site models. NOT an OpenQuake field. |
+| `siteParams` | object | optional | OpenQuake `[site_params]` section. See &sect;1. |
+
+### 1. `siteParams` block (OQ pass-through, snake_case)
+
+| Sub-field | Type | Required | Description |
+|---|---|---|---|
+| `reference_vs30_type` | "inferred" \| "measured" | optional, default "inferred" | OpenQuake `reference_vs30_type` field. Written verbatim to `job.ini`. |
+| `backarc` | bool | optional, default false | Scenario site-model flag when the selected GMMs consume backarc context. |
+
+If `siteParams` is omitted entirely, the pack uses the listed defaults
+explicitly and writes them into the package (`job.ini`, or `site_model.csv`
+of a scenario) so they are visible. There
+is no silent inference.
+
+## 2. Example
+
+```json
+{
+  "siteID": "openpit",
+  "lon": -67.728,
+  "lat": -24.582,
+  "vs30": [180, 270, 360, 560, 760, 1250],
+  "siteParamsModel": "hybrid",
+  "siteParams": {
+    "reference_vs30_type": "inferred"
+  }
+}
+```
+
+## 3. Validation rules
+
+1. `siteID`: matches `^[a-zA-Z][a-zA-Z0-9_-]*$`. Must equal filename
+   basename (without `.json`).
+2. `lon`: in `[-180, 180]`.
+3. `lat`: in `[-90, 90]`.
+4. `vs30`: non-empty, all entries positive integers, no duplicates.
+5. `siteParamsModel`: one of `{"hybrid", "japan", "california",
+   "china", "italy", "turkey"}` if present.
+6. `siteParams.reference_vs30_type`: expected values are
+   `{"inferred", "measured"}`. The current packer writes/defaults the value;
+   OpenQuake validates the final `job.ini` semantics.
+
+Pack fails with an explicit error message on the `esteva` frame rules it validates
+directly. OpenQuake validates the pass-through site-parameter semantics when
+the generated `job.ini` is checked or run.
+
+## 4. What is NOT in `site.json`
+
+- **Methodological parameters** (truncation_level, maximum_distance,
+  imtl, sources, GMPE, epsilon bins, etc.) &rarr; live in `<modelID>.json`;
+  the investigation time and the probabilities of exceedance live in the
+  `IT_*.ini` of its source model. See the [calculation spec](calculation-spec.html).
+- **Workflow / runtime** (process steps and server URL) &rarr; live
+  as CLI flags or in workspace config, NOT in JSON.
+- **Project metadata** (subtitle, country, project ID): no field. The
+  project is implicit in the workspace directory.

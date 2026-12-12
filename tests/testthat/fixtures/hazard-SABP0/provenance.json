@@ -1,0 +1,30 @@
+{
+  "sourceVersion": "newmark 1.8.0 test fixtures; historical AEP reference 1.7.1",
+  "files": [
+    {
+      "source": "/Users/averrik/Cloud/github/libraries/newmark/lib/tests/testthat/fixtures/hazard-SABP0/classical/hazard_curves.SABP0.caldera.760.zip",
+      "path": "classical/hazard_curves.SABP0.caldera.760.zip",
+      "sha256": "ad3536e51d1915011b5d800314449a47a70313f36784f99601fff4502840a9b8"
+    },
+    {
+      "source": "/Users/averrik/Cloud/github/libraries/newmark/lib/tests/testthat/fixtures/hazard-SABP0/classical/hazard_curves_by_source.SABP0.caldera.760.zip",
+      "path": "classical/hazard_curves_by_source.SABP0.caldera.760.zip",
+      "sha256": "c554ff3b34dc2886c0289c202af20d00b0ec40fd2d712dc1b011d5700b89def9"
+    },
+    {
+      "source": "/Users/averrik/Cloud/github/libraries/newmark/lib/tests/testthat/fixtures/hazard-SABP0/disaggregation/disagg_mag_dist.SABP0.caldera.zip",
+      "path": "disaggregation/disagg_mag_dist.SABP0.caldera.zip",
+      "sha256": "5ae9fc24f9b24aabb2efbe0a7e197e505eebf44b31b421024bb5b6551e0b3978"
+    },
+    {
+      "source": "/Users/averrik/Cloud/github/libraries/newmark/lib/tests/testthat/fixtures/hazard-SABP0/disaggregation/hazard_curves.SABP0.caldera.zip",
+      "path": "disaggregation/hazard_curves.SABP0.caldera.zip",
+      "sha256": "4351581688488d9ee2925cf0f05c29927f2b3159a4483aebf4b647e130fc4796"
+    },
+    {
+      "source": "/Users/averrik/Cloud/github/libraries/newmark/lib/tests/testthat/fixtures/hazard-SABP0/AEPTable-1.7.1.Rds",
+      "path": "AEPTable-1.7.1.Rds",
+      "sha256": "8dac9f389e9043aa26c8815b60df6d736ae60bb5f631cee8833fdcdd29526816"
+    }
+  ]
+}

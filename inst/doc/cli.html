@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Command-line interface</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Command-line interface</h1>
+
+
+
+<p>The module’s repository installer installs the R library and the
+<code>esteva</code> command together (Installation below).</p>
+<p>The <code>esteva</code> command runs the operations of the installed
+<code>esteva</code> R package. Each operation is an entry of the
+registry <code>api/operations.json</code> of the package, which names
+the exported function the operation calls, its arguments with their
+kinds, its result and its effects; <code>esteva --operations</code>
+prints that registry, and the command dispatches only what it declares.
+The verbs <code>init</code>, <code>pack</code>, <code>run</code>,
+<code>extract</code>, <code>info</code>, <code>webui</code>,
+<code>check</code>, <code>process</code>, <code>products</code> and
+<code>query</code> take their arguments from options,
+<code>doctor</code> diagnoses the installation, and every other
+operation is named as its function and reads its arguments from a JSON
+file. Calculations on an OpenQuake engine use its HTTP API.</p>
+<div id="installation" class="section level2">
+<h2>Installation</h2>
+<p>From the checkout root, the public entry builds the R package from
+<code>lib/</code>, installs it into the invoking user’s R library
+(<code>R_LIBS_USER</code>, or <code>--library DIR</code>) and installs
+the command under <code>/usr/local</code> (or
+<code>--prefix DIR</code>). On macOS and Linux the installation of the
+command uses <code>sudo</code>; the R library operations run as the
+invoking user.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">sudo</span> bash install/install.sh</span></code></pre></div>
+<p><code>--check</code> checks the requirements and the destinations
+without installing. Running the installer again replaces a recorded
+installation after one confirmation (<code>--yes</code> skips it). The
+installer writes the launcher, <code>libexec/esteva</code> and a receipt
+that records each installed file with its hash.
+<code>bash install/uninstall.sh</code>, under <code>sudo</code> for a
+system prefix, removes the recorded command and never removes the R
+package. On Windows, <code>install/install.ps1</code> takes the
+equivalent <code>-Library</code> and <code>-Prefix</code> options and
+installs under <code>%LOCALAPPDATA%\Programs</code> by default;
+<code>bin/esteva.ps1</code> serves PowerShell and
+<code>bin/esteva.cmd</code> serves CMD.</p>
+<p>The package imports <code>newmark</code> at the version that
+<code>DESCRIPTION</code> declares, and <code>newmark</code> must be
+installed before <code>esteva</code>. The server verbs need Python 3 and
+<code>curl</code> on <code>PATH</code>; <code>info</code> also needs
+NumPy in that Python. A scenario package and the <code>gmpe</code> and
+<code>ssm</code> steps need a Python interpreter with OpenQuake
+hazardlib: <code>ESTEVA_PYTHON</code>, the virtual environment of
+<code>OQ_VENV</code>, the newest
+<code>~/opt/openquake/oq-*/.venv</code>, or <code>python3</code> on
+<code>PATH</code>, in that order, checked by importing hazardlib.</p>
+</div>
+<div id="invocation" class="section level2">
+<h2>Invocation</h2>
+<pre class="text"><code>esteva OPERATION INPUT.json [--output FILE]
+esteva OPERATION --help
+esteva init KIND ID [--site SITE] [--target PATH] [--force] [--root DIR]
+esteva pack --site PATH --calc PATH [--vs30 LIST] [--run-dir DIR] [--dry-run] [--root DIR]
+esteva run (--server URL | --ssh HOST) [--mode MODE] [--model LIST] [--site LIST] [--vs30 LIST] [--force] [--run-dir DIR] [--root DIR]
+esteva extract (--server URL | --ssh HOST) [--mode MODE] [--model LIST] [--site LIST] [--vs30 LIST] [--calc-id ID] [--replace] [--run-dir DIR] [--output-dir DIR] [--root DIR]
+esteva extract --list (--server URL | --ssh HOST) [--mode MODE] [--model LIST] [--site LIST] [--vs30 LIST] [--run-dir DIR] [--root DIR]
+esteva info ID (--server URL | --ssh HOST) [--run-dir DIR] [--root DIR]
+esteva webui (--server URL | --ssh HOST) [--skip-browser]
+esteva check (--server URL | --ssh HOST)
+esteva process [CONFIG] [--root DIR] [--steps LIST | --all] [--model LIST] [--site LIST] [--vs30 LIST] [--dry-run]
+esteva products [CONFIG] [--root DIR]
+esteva query TABLE [CONFIG] [--root DIR] [--model M] [--site S] [--vs30 V] [--where COL=V1,V2]... [--columns LIST] [--output FILE]
+esteva doctor
+esteva --operations
+esteva --version
+esteva --help</code></pre>
+<p><code>esteva --help</code>, and <code>esteva</code> alone, print this
+summary without loading the R package.
+<code>esteva OPERATION --help</code> prints the entry of the registry:
+the call, the arguments with their kinds, the result and the effects,
+and for a verb its options. <code>esteva --version</code> prints two
+lines: the package and its version, then <code>build:</code> with the
+commit of the installed sources that the installer recorded,
+<code>-dirty</code> when they were not committed, or
+<code>unknown</code>.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Verb</th>
+<th>Function</th>
+<th>Result on stdout</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>init</code></td>
+<td><code>writeSpecificationTemplate()</code></td>
+<td>the path written</td>
+</tr>
+<tr class="even">
+<td><code>pack</code></td>
+<td><code>packOpenQuake()</code></td>
+<td>the effects record: one row per package</td>
+</tr>
+<tr class="odd">
+<td><code>run</code></td>
+<td><code>submitCalculations()</code></td>
+<td>one row per selected package, with its calculation and status</td>
+</tr>
+<tr class="even">
+<td><code>extract</code></td>
+<td><code>extractCalculations()</code></td>
+<td>one row per file published, moved to <code>legacy/</code> or
+skipped</td>
+</tr>
+<tr class="odd">
+<td><code>extract --list</code></td>
+<td><code>listCalculations()</code></td>
+<td>one row per selected package and server calculation</td>
+</tr>
+<tr class="even">
+<td><code>info</code></td>
+<td><code>describeCalculation()</code></td>
+<td>the calculation, its stored parameters and the packages that carry
+its signature</td>
+</tr>
+<tr class="odd">
+<td><code>webui</code></td>
+<td><code>openServer()</code></td>
+<td>the checked URL</td>
+</tr>
+<tr class="even">
+<td><code>check</code></td>
+<td><code>describeServer()</code></td>
+<td>the server, its engine version and the dependencies of the
+client</td>
+</tr>
+<tr class="odd">
+<td><code>process</code></td>
+<td><code>processProject()</code></td>
+<td>the effects record: one row per published file</td>
+</tr>
+<tr class="even">
+<td><code>products</code></td>
+<td><code>listProjectTables()</code></td>
+<td>one row per product file of the project</td>
+</tr>
+<tr class="odd">
+<td><code>query</code></td>
+<td><code>queryProjectTable()</code></td>
+<td>the selected rows of one product table</td>
+</tr>
+<tr class="even">
+<td><code>doctor</code></td>
+<td><code>describeModule()</code></td>
+<td>the report of the checks of the installation</td>
+</tr>
+</tbody>
+</table>
+<p><code>esteva doctor</code> diagnoses the installation without repairs
+and takes no arguments. Its report has one check per requirement, each
+with its status (<code>ok</code>, <code>warn</code> or
+<code>fail</code>) and a detail: <code>library</code>,
+<code>exports</code>, <code>packages</code>, <code>tools</code> and
+<code>receipt</code> are required, while <code>hazardlib</code>, the
+interpreter with OpenQuake hazardlib that the <code>gmpe</code> and
+<code>ssm</code> steps and the scenario packages need, and
+<code>zip</code>, the zip program of <code>pack</code>, warn instead of
+failing. The command exits 1 when a required check fails;
+<code>esteva doctor --help</code> lists the checks.</p>
+</div>
+<div id="operations-of-the-functions" class="section level2">
+<h2>Operations of the functions</h2>
+<p><code>esteva fitLognormalSpectrum spectrum.json</code> calls
+<code>fitLognormalSpectrum()</code> with the arguments of the JSON
+object in <code>spectrum.json</code>; the name is case sensitive. The
+keys of the object are argument names of the function: an omitted
+argument with a default keeps it, and an omitted required argument, an
+unknown key, a repeated key or a value of the wrong kind is a usage
+error. Each argument has the kind that the registry declares:</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Kind</th>
+<th>JSON value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>number</code></td>
+<td>a number or an array of numbers; null is <code>NA</code></td>
+</tr>
+<tr class="even">
+<td><code>integer</code></td>
+<td>a whole number or an array of them, written 3 or 3.0</td>
+</tr>
+<tr class="odd">
+<td><code>text</code></td>
+<td>a string or an array of strings; null is <code>NA</code></td>
+</tr>
+<tr class="even">
+<td><code>logical</code></td>
+<td>true or false</td>
+</tr>
+<tr class="odd">
+<td><code>table</code></td>
+<td>an array of row objects; the registry declares the type of the known
+columns and whether each admits null</td>
+</tr>
+<tr class="even">
+<td><code>tables</code></td>
+<td>an array of tables, or an object of tables named by member</td>
+</tr>
+<tr class="odd">
+<td><code>named</code></td>
+<td>an object of numbers</td>
+</tr>
+<tr class="even">
+<td><code>namedText</code></td>
+<td>an object of arrays of strings</td>
+</tr>
+<tr class="odd">
+<td><code>numberOrNull</code></td>
+<td>a number or an array of numbers; null is <code>NULL</code></td>
+</tr>
+<tr class="even">
+<td><code>rds</code></td>
+<td>a file reference <code>{&quot;file&quot;: &quot;FILE.rds&quot;}</code> to an R
+object</td>
+</tr>
+<tr class="odd">
+<td><code>path</code></td>
+<td>a path, relative to the directory of the JSON file</td>
+</tr>
+</tbody>
+</table>
+<p>A table, a member of <code>tables</code> or an <code>rds</code>
+argument may be a file reference <code>{&quot;file&quot;: PATH}</code>, relative
+to the directory of the JSON file: a <code>.rds</code> file is read with
+<code>readRDS()</code>, a <code>.csv</code> file with
+<code>data.table::fread()</code> and the column classes of the registry,
+and a <code>.json</code> file holds the rows. The tables that
+<code>readHazardCurves</code> and <code>readDisaggregation</code>
+return, which reach millions of rows in a project, go to
+<code>buildAEPTables</code> and <code>buildRMwTable</code> as references
+to the <code>.rds</code> files written with <code>--output</code>. Some
+entries carry an example <code>INPUT.json</code>, which their help
+prints.</p>
+<p>The result goes to stdout as JSON: a table as an array of row
+objects, written in blocks of 100000 rows, a list or a named vector as
+an object, a single value as a scalar, <code>NA</code> as null, finite
+numbers with 17 significant digits and times in ISO 8601 UTC. A result
+that holds <code>Inf</code>, <code>-Inf</code> or <code>NaN</code> is
+refused in JSON, as <code>convertPOE</code> at a POE of 0 or 1, and is
+written with <code>--output FILE.rds</code>. <code>--output FILE</code>
+must not exist and is never replaced; its extension selects
+<code>.json</code>, <code>.rds</code> (the exact R object) or
+<code>.csv</code> (a table). <code>readScenarioExports</code> returns R
+objects and requires <code>--output FILE.rds</code>.</p>
+</div>
+<div id="streams-messages-and-exit-status" class="section level2">
+<h2>Streams, messages and exit status</h2>
+<p>stdout carries only results: the help, the version, the registry and
+the JSON of an operation. The launcher renders on stderr the notes,
+progress lines, details, warnings and errors that the library signals as
+conditions: on a terminal each line starts with a symbol
+(<code>i</code>, <code>&gt;</code>, <code>.</code>, <code>!</code> or
+<code>x</code>), colored unless <code>NO_COLOR</code> is set and not
+empty; off a terminal the line is the text alone, with
+<code>warning:</code> before a warning. <code>--verbose</code> and
+<code>--quiet</code>, anywhere before a <code>--</code> argument, show
+the detail lines with the fields <code>operation</code>,
+<code>phase</code>, <code>unit</code>, <code>path</code>,
+<code>count</code> and <code>total</code>, or hide the notes, progress
+and details; given together, <code>--quiet</code> prevails. The Python
+client of the server verbs writes its own progress lines,
+<code>Server:</code> and <code>SSH tunnel:</code>, on stderr.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Situation</th>
+<th>Output</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>success, with or without warnings</td>
+<td>the result on stdout</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>usage error: unknown operation, option or process step, repeated
+option, both or neither of <code>--server</code> and <code>--ssh</code>,
+<code>--steps</code> with <code>--all</code>, a missing or invalid
+<code>INPUT.json</code>, a value of the wrong kind, an existing
+<code>--output</code>, a result that JSON cannot hold</td>
+<td><code>esteva: MESSAGE</code> on stderr</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>failure of the operation</td>
+<td><code>esteva: MESSAGE</code> on stderr, followed by the R version
+and the package found unless the error carries the class
+<code>moduleFailure</code></td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><code>process</code>, <code>pack</code> or <code>extract</code> that
+fail after publishing</td>
+<td>the record of what was published on stdout and the message on
+stderr</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td><code>run</code> with results from some cells and a failure in
+another</td>
+<td>the available results on stdout and the message on stderr</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><code>doctor</code> with a required check that fails</td>
+<td>the report on stdout</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>interrupt</td>
+<td>the message of the interrupted operation</td>
+<td>130</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="servers" class="section level2">
+<h2>Servers</h2>
+<p><code>run</code>, <code>extract</code>, <code>info</code>,
+<code>webui</code> and <code>check</code> take exactly one of
+<code>--server URL</code>, an HTTP(S) base URL, and
+<code>--ssh HOST</code>, an alias of the SSH configuration. With
+<code>--ssh</code> the client reads the user, host and port of the alias
+with <code>ssh -G</code>, reads over SSH the start line of the unit
+<code>openquake-webui.service</code>, takes from it the endpoint of
+<code>oq webui start</code> (<code>127.0.0.1:8800</code> when it
+declares none), and opens a temporary tunnel to a free local port, which
+it closes at the end, on failure or on an interrupt. An alias with
+forwarding rules of its own is rejected. The server identity that names
+the cell locks and the extraction receipts is
+<code>ssh://&lt;user&gt;@&lt;host&gt;:&lt;port&gt;/&lt;remote endpoint&gt;</code>;
+the local port of the tunnel is not part of it. Each result row carries
+<code>server</code>, the effective server, and
+<code>serverSource</code>, the origin of its resolution.</p>
+<p>The server decides each cell. A package carries the signature
+<code>OQT_SIG</code> in the description of its <code>job.ini</code>, and
+the server’s calculations whose description carries it decide whether
+the cell is done (<code>complete</code> or <code>shared</code>, with the
+export family the cell needs), unfinished (<code>created</code>,
+<code>submitted</code> or <code>executing</code>) or not done. No local
+calculation record is kept; <code>path.run/_remote/</code> holds only
+per-cell locks.</p>
+<p><code>run</code> submits every selected package whose cell is not
+done and has no unfinished calculation, without waiting for it to
+finish; OpenQuake schedules the accepted jobs. A done cell is reported
+with the status <code>skipped</code> and an unfinished one with its
+status, without a new submission. <code>--force</code> repeats a done
+cell and never duplicates an unfinished one. <code>pack</code> writes a
+disaggregation as one package per probability, a part, and
+<code>run</code> submits the parts of a model and site one at a time: a
+part is reported with the status <code>waiting</code>, without a
+submission, while another part of its disaggregation is unfinished, and
+a later <code>run</code> submits it. A disaggregation package that holds
+several probabilities is not submitted. A cell that fails does not stop
+the others, and the run then fails naming every failed cell. A
+successful <code>run</code> means submission, not completed results: use
+<code>extract --list</code> or <code>info</code> to follow the
+calculations.</p>
+<p><code>extract</code> publishes, for each selected package, the
+complete calculation with the highest identifier that carries its
+signature, under
+<code>&lt;output&gt;/&lt;mode&gt;/&lt;model&gt;/&lt;site&gt;/&lt;Vs30&gt;</code>
+(<code>&lt;output&gt;/disaggregation/&lt;model&gt;/&lt;site&gt;/&lt;POE&gt;</code>
+for a part of a disaggregation,
+<code>&lt;output&gt;/disaggregation/&lt;model&gt;/&lt;site&gt;</code>
+for a whole one), with its receipt <code>.oqt-remote.json</code>. A
+destination that holds the same server, cell and calculation with the
+recorded hashes is skipped. A destination of another producer stops the
+extraction, unless <code>--replace</code> first moves that generation to
+<code>&lt;root&gt;/legacy/</code>, with its path relative to the root
+and without replacing an existing file. <code>--calc-id ID</code>
+publishes that calculation: in the cell of the selected package whose
+signature it carries or, when no package under the run directory carries
+it, as a manual selection in the cell that <code>--mode classical</code>
+or <code>--mode disaggregation</code> and one <code>--model</code>,
+<code>--site</code> and <code>--vs30</code> name, when its
+<code>VS30s</code> and <code>OQT_MODE</code> marks name that cell. A
+cell without a complete calculation is a warning. A failure after a file
+was published or moved writes their rows on stdout and exits 1.</p>
+<p><code>extract --list</code> reports each selected package with the
+calculations of its signature, publishing nothing. <code>info ID</code>
+reports the calculation, its stored parameters once it is complete and
+the packages that carry its signature. <code>webui</code> checks the
+server and opens its web interface unless <code>--skip-browser</code>;
+with <code>--ssh</code> the tunnel stays open until Ctrl-C.
+<code>check</code> reads the engine version and the calculation API and
+reports the paths of Python and <code>curl</code> and whether NumPy is
+available; it submits nothing.</p>
+</div>
+<div id="project-data" class="section level2">
+<h2>Project data</h2>
+<p><code>init</code>, <code>pack</code>, <code>run</code>,
+<code>extract</code>, <code>info</code>, <code>process</code>,
+<code>products</code> and <code>query</code> take
+<code>--root DIR</code>, an existing project directory, by default the
+working directory. The project contract <code>esteva.json</code> at the
+root, or the CONFIG given to <code>process</code>, <code>products</code>
+and <code>query</code>, is parsed as data. Its <code>path</code> object
+names the directories <code>sites</code> and <code>calcs</code> of the
+specifications, <code>run</code> of the packages, <code>output</code> of
+the extracted exports and <code>uhs</code>, <code>mce</code>,
+<code>disagg</code> and <code>data</code> of the products; each key
+defaults to the directory of its name, and a relative directory resolves
+against the root. A key the contract does not define, at the top level
+or inside <code>path</code>, and a value of another JSON type stop the
+operation naming the contract.</p>
+<p><code>init</code> writes a site specification into
+<code>path.sites</code> and a calculation into <code>path.calcs</code>;
+an explicit <code>--target</code> relative to the working directory
+keeps that meaning with <code>--root</code>. The <code>--site</code> and
+<code>--calc</code> of <code>pack</code> resolve against the root.
+<code>--run-dir</code>, for <code>pack</code>, <code>run</code>,
+<code>extract</code> and <code>info</code>, and
+<code>--output-dir</code>, for <code>extract</code>, override the
+contract for one invocation and resolve against the root when
+relative.</p>
+<p>Schemas: <a href="site-spec.html">site</a>, <a href="calculation-spec.html">calculation</a>.</p>
+</div>
+<div id="processing-and-products" class="section level2">
+<h2>Processing and products</h2>
+<p><code>process</code> runs the selected steps in the canonical order
+<code>aep</code>, <code>saep</code>, <code>srmw</code>,
+<code>rmw</code>, <code>mce</code>, <code>gmpe</code>, <code>ssm</code>,
+<code>uhs</code>, <code>mcer</code>, <code>deq</code>; without
+<code>--steps</code>, or with <code>--all</code>, it runs
+<code>aep,srmw,mce,uhs,mcer,deq</code>. SRMw skips when no selected
+package or export requests it. <code>TR.gmdp</code> and
+<code>uhsOQWeight</code> of the contract have no default: a selected
+step that reads one requires it. <code>--model</code>,
+<code>--site</code> and <code>--vs30</code> select the cells; only
+<code>aep</code>, <code>saep</code> and <code>srmw</code> read
+<code>--vs30</code>, and <code>mce</code> uses every extracted velocity
+of a cell.</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>Main product</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>aep</code></td>
+<td><code>AEPTable</code>, direct UHS and rock calibration</td>
+</tr>
+<tr class="even">
+<td><code>saep</code></td>
+<td><code>AEPSTable</code>, annual exceedance rates by source</td>
+</tr>
+<tr class="odd">
+<td><code>srmw</code></td>
+<td><code>SRMwTable</code>, source-resolved magnitude-distance
+disaggregation</td>
+</tr>
+<tr class="even">
+<td><code>rmw</code></td>
+<td><code>RMwTable</code>, magnitude-distance contributions on the
+return periods</td>
+</tr>
+<tr class="odd">
+<td><code>mce</code></td>
+<td>scenario mixtures, <code>ScenarioTable</code> and the MCE
+envelope</td>
+</tr>
+<tr class="even">
+<td><code>gmpe</code></td>
+<td><code>GMPETable</code>, model and ensemble evaluation</td>
+</tr>
+<tr class="odd">
+<td><code>ssm</code></td>
+<td><code>SSMTable</code>, source parameters and distances</td>
+</tr>
+<tr class="even">
+<td><code>uhs</code></td>
+<td>composed UHS products</td>
+</tr>
+<tr class="odd">
+<td><code>mcer</code></td>
+<td><code>ASCETable</code> with MCER and design spectra</td>
+</tr>
+<tr class="even">
+<td><code>deq</code></td>
+<td><code>DEQTable</code> with the design-criterion spectra</td>
+</tr>
+</tbody>
+</table>
+<p>Each file is written to a temporary file beside its destination and
+renamed over it; there is no rollback of a group or of the run. The
+result is the effects record, one row per published file with
+<code>step</code>, <code>modelID</code>, <code>siteID</code>,
+<code>Vs30</code>, <code>product</code>, <code>path</code>,
+<code>action</code> (<code>writes</code> or <code>replaces</code>) and
+<code>rows</code>. <code>--dry-run</code> builds the products in memory,
+as a run does, and reports the destinations without writing. The
+contract, the steps and their failure policy are in <a href="https://kanameishi.github.io/esteva/articles/esteva-impl-process.html">The
+process layer</a>.</p>
+<p><code>products</code> lists the product files under
+<code>path.uhs</code>, <code>path.mce</code>, <code>path.disagg</code>
+and <code>path.data</code> with their rows, columns, key and
+modification time. <code>query TABLE</code> returns the rows of one
+product table: without <code>--model</code>, <code>--site</code> and
+<code>--vs30</code> the global table, with them the leaf of that model,
+site and velocity; <code>--where COL=V1,V2</code>, repeated once per
+column, keeps the rows whose column takes one of the values, and
+<code>--columns LIST</code> selects and orders the columns (<a href="https://kanameishi.github.io/esteva/articles/esteva-impl-query.html">Listing
+and querying products</a>).</p>
+<p><code>ssm</code> reads every referenced source file without a size
+limit; a local resource policy sets <code>ESTEVA_SSM_MAX_MB</code>
+(decimal MB per source file), and a larger file stops the step before it
+publishes. Site and slope response (<code>ts</code>, <code>dn</code>,
+<code>kmax</code>) belong to the separate <code>newmark</code>
+product.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

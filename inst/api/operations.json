@@ -1,0 +1,529 @@
+{
+  "schema": 1,
+  "operations": [
+    {"name": "doctor", "function": "describeModule", "family": "meta", "route": "meta",
+     "arguments": [
+       {"name": "resources", "kind": "path", "required": false}],
+     "result": "object: schema (1), package, version, summary (status: fail when a required check fails, else ok) and checks, each with name, required, status (ok, warn or fail) and detail; library, exports, packages, tools and receipt are required, hazardlib and zip warn",
+     "json": true, "random": "none",
+     "effects": ["reads lib/DESCRIPTION, install/requirements.R and install.json under resources and the files that install.json records; runs the interpreter that carries OpenQuake hazardlib to import it"],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "readSiteSpecification", "function": "readSiteSpecification", "family": "openquake", "route": "general",
+     "arguments": [
+       {"name": "path", "kind": "path", "required": true}],
+     "result": "object: siteID, lon, lat (degrees), vs30 (m/s, distinct positive integers), siteParamsModel, siteParams",
+     "json": true, "random": "none", "effects": ["reads path"],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "readCalculationSpecification", "function": "readCalculationSpecification", "family": "openquake", "route": "general",
+     "arguments": [
+       {"name": "path", "kind": "path", "required": true},
+       {"name": "siteID", "kind": "text", "required": false}],
+     "result": "object: spec (the validated recipe), path (normalized)",
+     "json": true, "random": "none", "effects": ["reads path"],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "planLogicTree", "function": "planLogicTree", "family": "openquake", "route": "general",
+     "arguments": [
+       {"name": "sourceTree", "kind": "path", "required": true},
+       {"name": "GMMTree", "kind": "path", "required": true},
+       {"name": "TRT", "kind": "text", "required": true},
+       {"name": "logicTree", "kind": "named", "required": false}],
+     "result": "object: sourcePathCount, GMMPathCount, pathCount, TRT, included, sampleCount, maxPaths (NA without a bound)",
+     "json": true, "random": "none", "effects": ["reads sourceTree and GMMTree"],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "signPackage", "function": "signPackage", "family": "openquake", "route": "general",
+     "arguments": [
+       {"name": "dir", "kind": "path", "required": true}],
+     "result": "text: OQT_SIG, 16 hexadecimal characters",
+     "json": true, "random": "none", "effects": ["reads dir"],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "readHazardCurves", "function": "readHazardCurves", "family": "openquake", "route": "general",
+     "arguments": [
+       {"name": "path", "kind": "path", "required": true}],
+     "result": "table: lon, lat, depth (text), Tn (s), p (curve kind as exported), IT (years), Sa (g), POE, AEP (1/year), TR (years; AEP and TR NA in std rows); one row per curve level, in the order of the hazard_curves.*.zip files, their CSV files and the levels; population: mean, std and fractile curves, without the mean and fractile levels of non-finite or non-positive TR; write large results with --output FILE.rds",
+     "json": true, "random": "none", "effects": ["reads the hazard_curves.*.zip files of path (not the hazard_curves_by_source or disagg_mag_dist families); a temporary directory removed on exit"],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "readDisaggregation", "function": "readDisaggregation", "family": "openquake", "route": "general",
+     "arguments": [
+       {"name": "path", "kind": "path", "required": true},
+       {"name": "IT", "kind": "number", "required": true}],
+     "result": "table: lon, lat, IMT (as exported), Sa (g), POE, Mw, R (km), member, w, p (exported contribution), Tn (s), IT, AEP (1/year), TR (years); one row per exported value of each member, in the order of the files, member columns and rows of each file; the empty table without Mag_Dist files",
+     "json": true, "random": "none", "effects": ["reads the CSV or ZIP files of path; a temporary directory removed on exit"],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "readSRMw", "function": "readSRMw", "family": "openquake", "route": "compatibility",
+     "arguments": [
+       {"name": "archive", "kind": "path", "required": true},
+       {"name": "modelID", "kind": "text", "required": true},
+       {"name": "siteID", "kind": "text", "required": true},
+       {"name": "VS30", "kind": "text", "required": true}],
+     "result": "table: SRMwTable, ordered by ID, siteID, Vs30, imt, sourceID, Mw, Rrup, eps",
+     "json": true, "random": "none", "effects": ["reads archive; a temporary directory removed on exit"],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "readScenarioExports", "function": "readScenarioExports", "family": "openquake", "route": "general",
+     "arguments": [
+       {"name": "path", "kind": "path", "required": true}],
+     "result": "object: calcID and the tables gmf-data, events, realizations, site_model, sigma_epsilon (one row per event, realization and IMT), rupture_variants, rupture_distances, gmm_stats, with the rows of their files",
+     "json": false, "random": "none", "effects": ["reads path"],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "init", "function": "writeSpecificationTemplate", "family": "openquake", "route": "project",
+     "usage": "esteva init KIND ID [--site SITE] [--target PATH] [--force] [--root DIR]",
+     "arguments": [
+       {"name": "kind", "kind": "text", "required": true},
+       {"name": "ID", "kind": "text", "required": true},
+       {"name": "siteID", "kind": "text", "required": false},
+       {"name": "target", "kind": "path", "required": false},
+       {"name": "force", "kind": "logical", "required": false},
+       {"name": "root", "kind": "path", "required": true}],
+     "result": "text: the path written; a note on stderr names the keys to complete before packing",
+     "json": true, "random": "none", "effects": ["creates the spec directories and writes the template; force replaces an existing one"],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "pack", "function": "packOpenQuake", "family": "openquake", "route": "project",
+     "usage": "esteva pack --site PATH --calc PATH [--vs30 LIST] [--run-dir DIR] [--dry-run] [--root DIR]",
+     "arguments": [
+       {"name": "site", "kind": "path", "required": true},
+       {"name": "calc", "kind": "path", "required": true},
+       {"name": "runDir", "kind": "path", "required": false},
+       {"name": "root", "kind": "path", "required": true},
+       {"name": "VS30", "kind": "text", "required": false},
+       {"name": "dryRun", "kind": "logical", "required": false}],
+     "result": "table: mode, modelID, siteID, Vs30 (the velocity token of the cell), path (relative to root when under it), action (writes or replaces), signature (OQT_SIG; NA in a dry run); one row per package in cell order",
+     "json": true, "random": "none", "effects": ["writes the staging of each cell under runDir/_staging and removes it, with the staging directories it leaves empty, once its package is written; replaces the package of each selected cell with a new ZIP, one per probability of a disaggregation; runs scenario_inputs.py with OpenQuake hazardlib for a scenario; a failure after a package was written is estevaPartialPublication, whose effects hold the rows of the packages written; a dry run writes nothing"],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "run", "function": "submitCalculations", "family": "openquake", "route": "project",
+     "usage": "esteva run (--server URL | --ssh HOST) [--mode MODE] [--model LIST] [--site LIST] [--vs30 LIST] [--force] [--run-dir DIR] [--root DIR]",
+     "arguments": [
+       {"name": "server", "kind": "text", "required": false},
+       {"name": "SSH", "kind": "text", "required": false},
+       {"name": "runDir", "kind": "path", "required": false},
+       {"name": "mode", "kind": "text", "required": false},
+       {"name": "modelID", "kind": "text", "required": false},
+       {"name": "siteID", "kind": "text", "required": false},
+       {"name": "VS30", "kind": "text", "required": false},
+       {"name": "force", "kind": "logical", "required": false},
+       {"name": "root", "kind": "path", "required": true}],
+     "result": "table: mode, modelID, siteID, Vs30 (directory token), path, signature, calcID, status (waiting, without calcID, for a disaggregation part held back), server, serverSource; one row per selected package in run-directory order",
+     "json": true, "random": "none", "effects": ["submits by HTTP each package without a complete or unfinished calculation of its signature, a disaggregation part only while no other part of its model and site is unfinished and never a disaggregation package of several probabilities; writes the cell locks under runDir/_remote"],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "extract", "function": "extractCalculations", "family": "openquake", "route": "project",
+     "usage": "esteva extract (--server URL | --ssh HOST) [--mode MODE] [--model LIST] [--site LIST] [--vs30 LIST] [--calc-id ID] [--replace] [--run-dir DIR] [--output-dir DIR] [--root DIR]",
+     "arguments": [
+       {"name": "server", "kind": "text", "required": false},
+       {"name": "SSH", "kind": "text", "required": false},
+       {"name": "runDir", "kind": "path", "required": false},
+       {"name": "outputDir", "kind": "path", "required": false},
+       {"name": "mode", "kind": "text", "required": false},
+       {"name": "modelID", "kind": "text", "required": false},
+       {"name": "siteID", "kind": "text", "required": false},
+       {"name": "VS30", "kind": "text", "required": false},
+       {"name": "calcID", "kind": "integer", "required": false},
+       {"name": "replace", "kind": "logical", "required": false},
+       {"name": "root", "kind": "path", "required": true}],
+     "result": "table: mode, modelID, siteID, Vs30, path, action (writes, archives or skipped), calcID, server, serverSource; one row per file in publication order",
+     "json": true, "random": "none", "effects": ["publishes each family under outputDir, a disaggregation part under disaggregation/modelID/siteID/POE, with its .oqt-remote.json receipt; with replace, moves the previous generation to root/legacy/; a failure after a file was published or moved is estevaPartialPublication, whose effects hold the rows with action writes or archives"],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "listCalculations", "function": "listCalculations", "family": "openquake", "route": "project",
+     "usage": "esteva extract --list (--server URL | --ssh HOST) [--mode MODE] [--model LIST] [--site LIST] [--vs30 LIST] [--run-dir DIR] [--root DIR]",
+     "arguments": [
+       {"name": "server", "kind": "text", "required": false},
+       {"name": "SSH", "kind": "text", "required": false},
+       {"name": "runDir", "kind": "path", "required": false},
+       {"name": "mode", "kind": "text", "required": false},
+       {"name": "modelID", "kind": "text", "required": false},
+       {"name": "siteID", "kind": "text", "required": false},
+       {"name": "VS30", "kind": "text", "required": false},
+       {"name": "root", "kind": "path", "required": true}],
+     "result": "table: mode, modelID, siteID, Vs30 (directory token), path, signature, calcID, status, server, serverSource; one row per selected package and server calculation of its signature (calcID NA, status none without one)",
+     "json": true, "random": "none", "effects": ["reads the server"],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "info", "function": "describeCalculation", "family": "openquake", "route": "project",
+     "usage": "esteva info ID (--server URL | --ssh HOST) [--run-dir DIR] [--root DIR]",
+     "arguments": [
+       {"name": "calcID", "kind": "integer", "required": true},
+       {"name": "server", "kind": "text", "required": false},
+       {"name": "SSH", "kind": "text", "required": false},
+       {"name": "runDir", "kind": "path", "required": false},
+       {"name": "root", "kind": "path", "required": true}],
+     "result": "object: server, serverSource, calculation, oqparam (when complete), packages",
+     "json": true, "random": "none", "effects": ["reads the server"],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "webui", "function": "openServer", "family": "openquake", "route": "project",
+     "usage": "esteva webui (--server URL | --ssh HOST) [--skip-browser]",
+     "arguments": [
+       {"name": "server", "kind": "text", "required": false},
+       {"name": "SSH", "kind": "text", "required": false},
+       {"name": "browser", "kind": "logical", "required": false}],
+     "result": "text: the checked URL; with SSH the tunnel stays open until interrupted and no value returns",
+     "json": true, "random": "none", "effects": ["opens the browser when browser is TRUE; with SSH, a tunnel until interruption"],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "check", "function": "describeServer", "family": "openquake", "route": "project",
+     "usage": "esteva check (--server URL | --ssh HOST)",
+     "arguments": [
+       {"name": "server", "kind": "text", "required": false},
+       {"name": "SSH", "kind": "text", "required": false}],
+     "result": "object: server, serverSource, engine (the engine version), api (reachable), submission (not tested), client (python and curl paths, numpy_for_info)",
+     "json": true, "random": "none", "effects": ["reads the server; submits nothing"],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "indexSourceModel", "function": "indexSourceModel", "family": "sources", "route": "general",
+     "arguments": [
+       {"name": "sourceTree", "kind": "path", "required": true},
+       {"name": "sites", "kind": "table", "required": true, "columns": [
+         {"name": "siteID", "type": "text", "null": false}, {"name": "lon", "type": "double", "null": false}, {"name": "lat", "type": "double", "null": false}]}],
+     "result": "object: sources (table, one row per source of every model file of the tree, in file order: sourceID, sourceName, sourceType, trt, file, MFD summary, mmaxLT* and abLT* uncertainty columns, depths in km, geometry, bounding box in degrees) and distances (table, one row per source and site, in the order of the sources and then of the sites: sourceID, siteID, hostKind, Rjb and Rrup in km, distMethod, meshSpacing, nodeSpacing)",
+     "json": true, "random": "none", "effects": ["runs lib/exec/ssm_index.py with the interpreter that carries OpenQuake hazardlib; temporary files removed on exit"],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "selectNamedSources", "function": "selectNamedSources", "family": "sources", "route": "general",
+     "arguments": [
+       {"name": "sourceTree", "kind": "path", "required": true},
+       {"name": "sourceIDs", "kind": "text", "required": true}],
+     "result": "text: the named source identifiers, unique, in the order of the tree's files; empty when no file holds between 1 and 50 contributing sources",
+     "json": true, "random": "none", "effects": [],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "evaluateGMMGrid", "function": "evaluateGMMGrid", "family": "sources", "route": "general",
+     "arguments": [
+       {"name": "calc", "kind": "path", "required": true}],
+     "result": "table: Mw, Repi (km), dep (km), gsim, w, IMT, muLn (natural log of the median in g), sigmaLn, tau, phi (natural-log standard deviations); one row per grid point, branch and IMT, in the order of depth, magnitude, branch, IMT and distance",
+     "json": true, "random": "none", "effects": ["runs lib/exec/gmpe_grid.py with the interpreter that carries OpenQuake hazardlib; temporary file removed on exit"],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "buildSSMTable", "function": "buildSSMTable", "family": "sources", "route": "compatibility",
+     "arguments": [
+       {"name": "sources", "kind": "table", "required": true, "columns": [
+         {"name": "sourceID", "type": "text", "null": false}]},
+       {"name": "distances", "kind": "table", "required": true, "columns": [
+         {"name": "sourceID", "type": "text", "null": false}, {"name": "siteID", "type": "text", "null": false}, {"name": "hostKind", "type": "text", "null": true},
+         {"name": "Rjb", "type": "double", "null": true}, {"name": "Rrup", "type": "double", "null": true}, {"name": "distMethod", "type": "text", "null": true}]},
+       {"name": "modelID", "kind": "text", "required": true},
+       {"name": "siteID", "kind": "text", "required": true}],
+     "result": "table: the SSMTable leaf of one model and site, one row per provider, columns in the SSMTable contract order, ordered by ID, siteID and Rrup (missing last)",
+     "json": true, "random": "none", "effects": [],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "buildGMPETable", "function": "buildGMPETable", "family": "sources", "route": "compatibility",
+     "arguments": [
+       {"name": "grid", "kind": "table", "required": true, "columns": [
+         {"name": "Mw", "type": "double", "null": false}, {"name": "Repi", "type": "double", "null": false}, {"name": "dep", "type": "double", "null": false},
+         {"name": "gsim", "type": "text", "null": false}, {"name": "w", "type": "double", "null": false}, {"name": "IMT", "type": "text", "null": false},
+         {"name": "muLn", "type": "double", "null": false}, {"name": "sigmaLn", "type": "double", "null": false}]},
+       {"name": "modelID", "kind": "text", "required": true},
+       {"name": "TRT", "kind": "text", "required": true},
+       {"name": "VS30", "kind": "number", "required": true}],
+     "result": "table: ID, TRT, model, Mw, Repi (km), dep (km), Tn (s), p, Sa (g), Vs30, Vref (m/s); branches with p 0.16, 0.50, 0.84 and the ensemble with seven quantiles and the analytic mean; ordered by ID, model, dep, Mw, Repi, Tn, p",
+     "json": true, "random": "none", "effects": [],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "convertPOE", "function": "convertPOE", "family": "spectra", "route": "general",
+     "arguments": [
+       {"name": "POE", "kind": "number", "required": true},
+       {"name": "IT", "kind": "number", "required": true}],
+     "result": "table: AEP (1/year), TR (years); one row per POE in its order; POE 0 or 1 give infinite values, which need --output FILE.rds",
+     "json": true, "random": "none", "effects": [],
+     "example": {"POE": [0.3934693402873666, 0.09516258196404043, 0.009950166250831949], "IT": 50},
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "evaluateUniformHazard", "function": "evaluateUniformHazard", "family": "spectra", "route": "general",
+     "arguments": [
+       {"name": "curves", "kind": "table", "required": true, "columns": [
+         {"name": "TR", "type": "double", "null": true}, {"name": "Sa", "type": "double", "null": true}]},
+       {"name": "TR", "kind": "number", "required": true},
+       {"name": "by", "kind": "text", "required": true}],
+     "result": "table: the by columns, TR (years) and Sa (g), one row per curve and requested return period, in the order in which the curves first appear and of TR",
+     "json": true, "random": "none", "effects": [],
+     "example": {"curves": [{"Tn": 0, "TR": 100, "Sa": 0.1}, {"Tn": 0, "TR": 1000, "Sa": 0.3}, {"Tn": 0, "TR": 10000, "Sa": 0.6}], "TR": [475, 2475], "by": "Tn"},
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "fitLognormalSpectrum", "function": "fitLognormalSpectrum", "family": "spectra", "route": "general",
+     "arguments": [
+       {"name": "spectrum", "kind": "table", "required": true, "columns": [
+         {"name": "Tn", "type": "double", "null": false}, {"name": "p", "type": "text", "null": false}, {"name": "Sa", "type": "double", "null": false}]}],
+     "result": "table: Tn (s), Sa (the supplied mean, g), muLn, sigmaLn and fitResidual (largest |q_fit/q - 1| over the seven fractiles), one row per period ordered by Tn",
+     "json": true, "random": "none", "effects": [],
+     "example": {"spectrum": [{"Tn": 0, "p": "0.05", "Sa": 0.116321}, {"Tn": 0, "p": "0.10", "Sa": 0.139492}, {"Tn": 0, "p": "0.16", "Sa": 0.161024}, {"Tn": 0, "p": "0.50", "Sa": 0.264749}, {"Tn": 0, "p": "0.84", "Sa": 0.43529}, {"Tn": 0, "p": "0.90", "Sa": 0.502481}, {"Tn": 0, "p": "0.95", "Sa": 0.602573}, {"Tn": 0.2, "p": "0.05", "Sa": 0.232642}, {"Tn": 0.2, "p": "0.10", "Sa": 0.278984}, {"Tn": 0.2, "p": "0.16", "Sa": 0.322048}, {"Tn": 0.2, "p": "0.50", "Sa": 0.529498}, {"Tn": 0.2, "p": "0.84", "Sa": 0.870579}, {"Tn": 0.2, "p": "0.90", "Sa": 1.00496}, {"Tn": 0.2, "p": "0.95", "Sa": 1.20515}, {"Tn": 1, "p": "0.05", "Sa": 0.0775475}, {"Tn": 1, "p": "0.10", "Sa": 0.0929946}, {"Tn": 1, "p": "0.16", "Sa": 0.107349}, {"Tn": 1, "p": "0.50", "Sa": 0.176499}, {"Tn": 1, "p": "0.84", "Sa": 0.290193}, {"Tn": 1, "p": "0.90", "Sa": 0.334987}, {"Tn": 1, "p": "0.95", "Sa": 0.401716}, {"Tn": 0, "p": "mean", "Sa": 0.3}, {"Tn": 0.2, "p": "mean", "Sa": 0.6}, {"Tn": 1, "p": "mean", "Sa": 0.2}]},
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "fitAmplificationFactor", "function": "fitAmplificationFactor", "family": "spectra", "route": "general",
+     "arguments": [
+       {"name": "spectrum", "kind": "table", "required": true, "columns": [
+         {"name": "Tn", "type": "double", "null": false}, {"name": "p", "type": "text", "null": false}, {"name": "Sa", "type": "double", "null": false},
+         {"name": "SaF", "type": "double", "null": false}]}],
+     "result": "table: Tn, p, AF (mean or quantile of the comonotone ratio factor), muLn and sigmaLn of ln F; ordered by Tn and p",
+     "json": true, "random": "none", "effects": [],
+     "example": {"spectrum": [{"Tn": 0, "p": "0.05", "Sa": 0.116321, "SaF": 0.139585}, {"Tn": 0, "p": "0.10", "Sa": 0.139492, "SaF": 0.16739}, {"Tn": 0, "p": "0.16", "Sa": 0.161024, "SaF": 0.193229}, {"Tn": 0, "p": "0.50", "Sa": 0.264749, "SaF": 0.317699}, {"Tn": 0, "p": "0.84", "Sa": 0.43529, "SaF": 0.522348}, {"Tn": 0, "p": "0.90", "Sa": 0.502481, "SaF": 0.602977}, {"Tn": 0, "p": "0.95", "Sa": 0.602573, "SaF": 0.795396}, {"Tn": 0.2, "p": "0.05", "Sa": 0.232642, "SaF": 0.325699}, {"Tn": 0.2, "p": "0.10", "Sa": 0.278984, "SaF": 0.390578}, {"Tn": 0.2, "p": "0.16", "Sa": 0.322048, "SaF": 0.450867}, {"Tn": 0.2, "p": "0.50", "Sa": 0.529498, "SaF": 0.741297}, {"Tn": 0.2, "p": "0.84", "Sa": 0.870579, "SaF": 1.21881}, {"Tn": 0.2, "p": "0.90", "Sa": 1.00496, "SaF": 1.40694}, {"Tn": 0.2, "p": "0.95", "Sa": 1.20515, "SaF": 1.85593}, {"Tn": 1, "p": "0.05", "Sa": 0.0775475, "SaF": 0.100812}, {"Tn": 1, "p": "0.10", "Sa": 0.0929946, "SaF": 0.120893}, {"Tn": 1, "p": "0.16", "Sa": 0.107349, "SaF": 0.139554}, {"Tn": 1, "p": "0.50", "Sa": 0.176499, "SaF": 0.229449}, {"Tn": 1, "p": "0.84", "Sa": 0.290193, "SaF": 0.377251}, {"Tn": 1, "p": "0.90", "Sa": 0.334987, "SaF": 0.435483}, {"Tn": 1, "p": "0.95", "Sa": 0.401716, "SaF": 0.574454}, {"Tn": 0, "p": "mean", "Sa": 0.3, "SaF": 0.36}, {"Tn": 0.2, "p": "mean", "Sa": 0.6, "SaF": 0.84}, {"Tn": 1, "p": "mean", "Sa": 0.2, "SaF": 0.26}]},
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "summarizeMixtureSpectrum", "function": "summarizeMixtureSpectrum", "family": "spectra", "route": "general",
+     "arguments": [
+       {"name": "mixture", "kind": "table", "required": true, "columns": [
+         {"name": "Tn", "type": "double", "null": false}, {"name": "k", "type": "text", "null": false}, {"name": "muLn", "type": "double", "null": false},
+         {"name": "sigmaLn", "type": "double", "null": false}, {"name": "w", "type": "double", "null": false}]},
+       {"name": "nodes", "kind": "logical", "required": false}],
+     "result": "object: report (Tn, p, Sa, muLn, sigmaLn; ordered by Tn, p) and, with nodes, nodes (Tn, u, w, Sa; 1024 Gauss-Legendre nodes per period; ordered by Tn, u)",
+     "json": true, "random": "none", "effects": [],
+     "example": {"mixture": [{"Tn": 0, "k": "1", "muLn": -1.6, "sigmaLn": 0.5, "w": 0.6}, {"Tn": 0, "k": "2", "muLn": -1.4, "sigmaLn": 0.55, "w": 0.4}, {"Tn": 0.2, "k": "1", "muLn": -0.9, "sigmaLn": 0.55, "w": 0.6}, {"Tn": 0.2, "k": "2", "muLn": -0.8, "sigmaLn": 0.6, "w": 0.4}], "nodes": false},
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "summarizeSiteMixture", "function": "summarizeSiteMixture", "family": "spectra", "route": "general",
+     "arguments": [
+       {"name": "mixture", "kind": "table", "required": true, "columns": [
+         {"name": "Tn", "type": "double", "null": false}, {"name": "k", "type": "text", "null": false}, {"name": "muLn", "type": "double", "null": false},
+         {"name": "sigmaLn", "type": "double", "null": false}, {"name": "w", "type": "double", "null": false}]},
+       {"name": "VS30", "kind": "number", "required": true},
+       {"name": "Vref", "kind": "number", "required": true},
+       {"name": "nodes", "kind": "logical", "required": false}],
+     "result": "object: report (Tn, p, Sa, SaF, AF, muLn, sigmaLn; ordered by Tn, p), mixture (the site mixture), order (accepted Gauss-Hermite order, NA at the reference), change (all, mean) and, with nodes, nodes (Tn, u, w, SaF)",
+     "json": true, "random": "none", "effects": [],
+     "example": {"mixture": [{"Tn": 0, "k": "1", "muLn": -1.6, "sigmaLn": 0.5, "w": 0.6}, {"Tn": 0, "k": "2", "muLn": -1.4, "sigmaLn": 0.55, "w": 0.4}, {"Tn": 0.2, "k": "1", "muLn": -0.9, "sigmaLn": 0.55, "w": 0.6}, {"Tn": 0.2, "k": "2", "muLn": -0.8, "sigmaLn": 0.6, "w": 0.4}], "VS30": 270, "Vref": 760, "nodes": false},
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "combineMixtures", "function": "combineMixtures", "family": "spectra", "route": "general",
+     "arguments": [
+       {"name": "direct", "kind": "table", "required": true, "columns": [
+         {"name": "Tn", "type": "double", "null": false}, {"name": "k", "type": "text", "null": false}, {"name": "muLn", "type": "double", "null": false},
+         {"name": "sigmaLn", "type": "double", "null": false}, {"name": "w", "type": "double", "null": false}]},
+       {"name": "site", "kind": "table", "required": true, "columns": [
+         {"name": "Tn", "type": "double", "null": false}, {"name": "k", "type": "text", "null": false}, {"name": "muLn", "type": "double", "null": false},
+         {"name": "sigmaLn", "type": "double", "null": false}, {"name": "w", "type": "double", "null": false}]},
+       {"name": "OQWeight", "kind": "number", "required": true}],
+     "result": "table: Tn, k, muLn, sigmaLn, w of the design mixture, ordered by Tn and k",
+     "json": true, "random": "none", "effects": [],
+     "example": {"direct": [{"Tn": 0, "k": "1", "muLn": -1.6, "sigmaLn": 0.5, "w": 0.6}, {"Tn": 0, "k": "2", "muLn": -1.4, "sigmaLn": 0.55, "w": 0.4}, {"Tn": 0.2, "k": "1", "muLn": -0.9, "sigmaLn": 0.55, "w": 0.6}, {"Tn": 0.2, "k": "2", "muLn": -0.8, "sigmaLn": 0.6, "w": 0.4}], "site": [{"Tn": 0, "k": "1", "muLn": -1.4000000000000001, "sigmaLn": 0.5, "w": 0.6}, {"Tn": 0, "k": "2", "muLn": -1.2, "sigmaLn": 0.55, "w": 0.4}, {"Tn": 0.2, "k": "1", "muLn": -0.7, "sigmaLn": 0.55, "w": 0.6}, {"Tn": 0.2, "k": "2", "muLn": -0.6000000000000001, "sigmaLn": 0.6, "w": 0.4}], "OQWeight": 0.5},
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "remeshDisaggregation", "function": "remeshDisaggregation", "family": "spectra", "route": "general",
+     "arguments": [
+       {"name": "table", "kind": "table", "required": true, "columns": [
+         {"name": "TR", "type": "double", "null": false}, {"name": "POE", "type": "double", "null": false}, {"name": "IT", "type": "double", "null": false},
+         {"name": "p", "type": "double", "null": false}]},
+       {"name": "TR", "kind": "number", "required": true}],
+     "result": "table: the cell columns, TR (years) and p, one row per cell and requested return period, in the order in which the cells first appear and of TR",
+     "json": true, "random": "none", "effects": [],
+     "example": {"table": [{"imt": "PGA", "Tn": 0, "Mw": 6, "R": 50, "IT": 50, "POE": 0.393469, "p": 0.6, "TR": 100.00011220789831}, {"imt": "PGA", "Tn": 0, "Mw": 6, "R": 50, "IT": 50, "POE": 0.0951626, "p": 0.5, "TR": 499.9999003359289}, {"imt": "PGA", "Tn": 0, "Mw": 6, "R": 50, "IT": 50, "POE": 0.00995017, "p": 0.3, "TR": 4999.998106576804}, {"imt": "PGA", "Tn": 0, "Mw": 7, "R": 50, "IT": 50, "POE": 0.393469, "p": 0.4, "TR": 100.00011220789831}, {"imt": "PGA", "Tn": 0, "Mw": 7, "R": 50, "IT": 50, "POE": 0.0951626, "p": 0.5, "TR": 499.9999003359289}, {"imt": "PGA", "Tn": 0, "Mw": 7, "R": 50, "IT": 50, "POE": 0.00995017, "p": 0.7, "TR": 4999.998106576804}], "TR": [100, 1000, 5000]},
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "buildAEPTables", "function": "buildAEPTables", "family": "spectra", "route": "compatibility",
+     "arguments": [
+       {"name": "curves", "kind": "table", "required": true, "columns": [
+         {"name": "lon", "type": "text", "null": false}, {"name": "lat", "type": "text", "null": false}, {"name": "depth", "type": "text", "null": false},
+         {"name": "Tn", "type": "double", "null": false}, {"name": "p", "type": "text", "null": false}, {"name": "IT", "type": "double", "null": false},
+         {"name": "Sa", "type": "double", "null": false}, {"name": "POE", "type": "double", "null": false}, {"name": "AEP", "type": "double", "null": true},
+         {"name": "TR", "type": "double", "null": true}]},
+       {"name": "modelID", "kind": "text", "required": true},
+       {"name": "siteID", "kind": "text", "required": true},
+       {"name": "VS30", "kind": "number", "required": true},
+       {"name": "TR", "kind": "number", "required": true}],
+     "result": "object: UHSTable (direct leaf), AEPTable (mean curves), UHSRock (rock mixture at 760 m/s, null elsewhere) and calibration (TR, Tn, Sa, k, muLn, sigmaLn, w, fitErr)",
+     "json": true, "random": "none", "effects": [],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "buildUHSTable", "function": "buildUHSTable", "family": "spectra", "route": "compatibility",
+     "arguments": [
+       {"name": "rock", "kind": "table", "required": true},
+       {"name": "direct", "kind": "table", "required": true},
+       {"name": "modelID", "kind": "text", "required": true},
+       {"name": "siteID", "kind": "text", "required": true},
+       {"name": "VS30", "kind": "number", "required": true},
+       {"name": "OQWeight", "kind": "number", "required": true}],
+     "result": "object: UHSTable (composed three-branch leaf ordered by modelID, branch, TR, Tn, p) and siteDelta (largest relative change of the accepted site order)",
+     "json": true, "random": "none", "effects": [],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "buildRMwTable", "function": "buildRMwTable", "family": "spectra", "route": "compatibility",
+     "arguments": [
+       {"name": "disaggregation", "kind": "table", "required": true},
+       {"name": "IT", "kind": "number", "required": true},
+       {"name": "modelID", "kind": "text", "required": true},
+       {"name": "siteID", "kind": "text", "required": true},
+       {"name": "VS30", "kind": "number", "required": true},
+       {"name": "TR", "kind": "number", "required": true}],
+     "result": "table: imt, Mw, R, Tn, IT, SID, Vs30, SM, TR, p (normalized within Tn and TR), ID, siteID",
+     "json": true, "random": "none", "effects": [],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "buildAEPSTable", "function": "buildAEPSTable", "family": "spectra", "route": "compatibility",
+     "arguments": [
+       {"name": "rates", "kind": "table", "required": true, "columns": [
+         {"name": "source_id", "type": "text", "null": false}, {"name": "imt", "type": "text", "null": false}, {"name": "iml", "type": "double", "null": false},
+         {"name": "afoe", "type": "double", "null": false}]},
+       {"name": "IT", "kind": "number", "required": true},
+       {"name": "modelID", "kind": "text", "required": true},
+       {"name": "siteID", "kind": "text", "required": true},
+       {"name": "VS30", "kind": "number", "required": true},
+       {"name": "lon", "kind": "number", "required": true},
+       {"name": "lat", "kind": "number", "required": true},
+       {"name": "namedSources", "kind": "text", "required": false}],
+     "result": "object: AEPSTable (ID, siteID, providerID, lon, lat, depth, imt, Tn, Sa, POE, AEP, TR, p, ITo, Vref, Vs30; ordered by imt, providerID, Sa) and selection (text)",
+     "json": true, "random": "none", "effects": [],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "summarizeGMMSpectra", "function": "summarizeGMMSpectra", "family": "scenario", "route": "general",
+     "arguments": [
+       {"name": "mixture", "kind": "table", "required": true, "columns": [
+         {"name": "Tn", "type": "double", "null": false}, {"name": "k", "type": "text", "null": false}, {"name": "muLn", "type": "double", "null": false},
+         {"name": "sigmaLn", "type": "double", "null": false}, {"name": "w", "type": "double", "null": false}]}],
+     "result": "table: model (GMM label or \"ensemble\"), Tn (s), p (\"0.50\" in the GMM rows; the seven labels and \"mean\" in the ensemble rows) and Sa (g), ordered by model, Tn and p",
+     "json": true, "random": "none", "effects": [],
+     "example": {"mixture": [{"Tn": 0, "k": "0:[BooreEtAl2014]", "muLn": -1.6, "sigmaLn": 0.5, "w": 0.5}, {"Tn": 0, "k": "0:[ChiouYoungs2014]", "muLn": -1.4, "sigmaLn": 0.55, "w": 0.5}, {"Tn": 0.2, "k": "0:[BooreEtAl2014]", "muLn": -0.9, "sigmaLn": 0.55, "w": 0.5}, {"Tn": 0.2, "k": "0:[ChiouYoungs2014]", "muLn": -0.8, "sigmaLn": 0.6, "w": 0.5}]},
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "combineScenarioBranches", "function": "combineScenarioBranches", "family": "scenario", "route": "general",
+     "arguments": [
+       {"name": "spectra", "kind": "table", "required": true, "columns": [
+         {"name": "Tn", "type": "double", "null": false}, {"name": "p", "type": "text", "null": false}, {"name": "Sa", "type": "double", "null": false},
+         {"name": "SaF", "type": "double", "null": false}, {"name": "AF", "type": "double", "null": true}, {"name": "Vs30", "type": "double", "null": false},
+         {"name": "Vref", "type": "double", "null": false}, {"name": "ID", "type": "text", "null": false}, {"name": "siteID", "type": "text", "null": false}]},
+       {"name": "quantiles", "kind": "table", "required": true, "columns": [
+         {"name": "Tn", "type": "double", "null": false}, {"name": "u", "type": "double", "null": false}, {"name": "w", "type": "double", "null": false},
+         {"name": "SaF", "type": "double", "null": false}, {"name": "Vs30", "type": "double", "null": false}, {"name": "Vref", "type": "double", "null": false},
+         {"name": "ID", "type": "text", "null": false}, {"name": "siteID", "type": "text", "null": false}]},
+       {"name": "OQWeight", "kind": "number", "required": true}],
+     "result": "table: the columns of MCETable (Tn, p, Sa, SaF, AF, Vs30, Vref, ID, siteID), ordered by ID, siteID, Vs30, Tn and p: the mixed rows (ID = scenario, Sa = 760 m/s rock ordinate, SaF = mixture, AF, Vref = 760) and the branch rows <scenario>.oq (AF missing, Vref = Vs30) and <scenario>.site",
+     "json": true, "random": "none", "effects": [],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "buildScenarioTables", "function": "buildScenarioTables", "family": "scenario", "route": "compatibility",
+     "arguments": [
+       {"name": "exports", "kind": "tables", "required": true},
+       {"name": "modelID", "kind": "text", "required": true},
+       {"name": "siteID", "kind": "text", "required": true},
+       {"name": "VS30", "kind": "number", "required": true}],
+     "result": "object: MCEBranchTable (in the order of the gmv_ columns of the exports and, within each, that of the events), UHSRock, UHSTable (ordered by ID, siteID, Tn, p), ScenarioTable (by ID, siteID), GmmMixture (by Tn, k) and ScenarioQuantileTable (by ID, siteID, Vs30, Tn, u), the leaves of one scenario cell",
+     "json": true, "random": "none", "effects": [],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "buildMCETable", "function": "buildMCETable", "family": "scenario", "route": "compatibility",
+     "arguments": [
+       {"name": "spectra", "kind": "table", "required": true, "columns": [
+         {"name": "Tn", "type": "double", "null": false}, {"name": "p", "type": "text", "null": false}, {"name": "Sa", "type": "double", "null": false},
+         {"name": "SaF", "type": "double", "null": false}, {"name": "AF", "type": "double", "null": true}, {"name": "Vs30", "type": "double", "null": false},
+         {"name": "Vref", "type": "double", "null": false}, {"name": "ID", "type": "text", "null": false}, {"name": "siteID", "type": "text", "null": false}]},
+       {"name": "quantiles", "kind": "table", "required": true, "columns": [
+         {"name": "Tn", "type": "double", "null": false}, {"name": "u", "type": "double", "null": false}, {"name": "w", "type": "double", "null": false},
+         {"name": "SaF", "type": "double", "null": false}, {"name": "Vs30", "type": "double", "null": false}, {"name": "Vref", "type": "double", "null": false},
+         {"name": "ID", "type": "text", "null": false}, {"name": "siteID", "type": "text", "null": false}]},
+       {"name": "scenario", "kind": "table", "required": true, "columns": [
+         {"name": "ID", "type": "text", "null": false}, {"name": "siteID", "type": "text", "null": false}]},
+       {"name": "OQWeight", "kind": "number", "required": true}],
+     "result": "table: MCETable, columns Tn, p, Sa, SaF, AF, Vs30, Vref, ID, siteID, ordered by ID, siteID, Vs30, Tn and p: mixed rows, diagnostic rows <scenario>.oq and <scenario>.site, and envelope rows MCE",
+     "json": true, "random": "none", "effects": [],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "estimateCollapseRate", "function": "estimateCollapseRate", "family": "design", "route": "general",
+     "arguments": [
+       {"name": "Sa", "kind": "number", "required": true},
+       {"name": "AEP", "kind": "number", "required": true},
+       {"name": "ordinate", "kind": "number", "required": true},
+       {"name": "collapseProbability", "kind": "number", "required": true},
+       {"name": "beta", "kind": "number", "required": true}],
+     "result": "number: the annual collapse rate (1/year) of a lognormal fragility anchored at ordinate (probability collapseProbability, log deviation beta), integrated by trapezoids over the supplied curve and truncated to its range",
+     "json": true, "random": "none", "effects": [],
+     "example": {"Sa": [0.05, 0.1, 0.2, 0.4, 0.8, 1.6], "AEP": [0.02, 0.008, 0.002, 0.0004, 6e-05, 5e-06], "ordinate": 0.5, "collapseProbability": 0.1, "beta": 0.6},
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "solveRiskTargetedOrdinate", "function": "solveRiskTargetedOrdinate", "family": "design", "route": "general",
+     "arguments": [
+       {"name": "Sa", "kind": "number", "required": true},
+       {"name": "AEP", "kind": "number", "required": true},
+       {"name": "TR", "kind": "number", "required": true},
+       {"name": "collapseProbability", "kind": "number", "required": true},
+       {"name": "beta", "kind": "number", "required": true},
+       {"name": "targetProbability", "kind": "number", "required": true},
+       {"name": "timeHorizon", "kind": "number", "required": true}],
+     "result": "table: one row with RTGM and UHGM (g), riskCoefficient (their quotient), collapseRate (1/year), iterations and converged; the search convention (grid 0.10 to 10 times the uniform-hazard ordinate, step ln(1.05), tolerance 0.01, at most 20 trials) is internal",
+     "json": true, "random": "none", "effects": [],
+     "example": {"Sa": [0.05, 0.1, 0.2, 0.4, 0.8, 1.6], "AEP": [0.02, 0.008, 0.002, 0.0004, 6e-05, 5e-06], "TR": 2475, "collapseProbability": 0.1, "beta": 0.6, "targetProbability": 0.01, "timeHorizon": 50},
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "estimateDesignParameters", "function": "estimateDesignParameters", "family": "design", "route": "general",
+     "arguments": [
+       {"name": "Tn", "kind": "number", "required": true},
+       {"name": "Sa", "kind": "number", "required": true},
+       {"name": "VS30", "kind": "number", "required": true}],
+     "result": "table: one row with SDS, SD1, SMS and SM1 (g) of Section 21.4 from the MCER spectrum; T* is 2 s above the lower bound of design site class C (442 m/s) and 5 s otherwise or with Vs30 NA",
+     "json": true, "random": "none", "effects": [],
+     "example": {"Tn": [0, 0.2, 0.5, 1, 2, 5], "Sa": [0.4, 0.9, 0.8, 0.5, 0.3, 0.1], "VS30": 760},
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "buildASCETable", "function": "buildASCETable", "family": "design", "route": "compatibility",
+     "arguments": [
+       {"name": "UHS", "kind": "table", "required": true, "columns": [
+         {"name": "TR", "type": "double", "null": false}, {"name": "Tn", "type": "double", "null": false}, {"name": "p", "type": "text", "null": false},
+         {"name": "SaF", "type": "double", "null": false}, {"name": "Vs30", "type": "double", "null": false}, {"name": "ID", "type": "text", "null": false},
+         {"name": "siteID", "type": "text", "null": false}, {"name": "modelID", "type": "text", "null": false}, {"name": "branch", "type": "text", "null": false}]},
+       {"name": "MCE", "kind": "table", "required": true, "columns": [
+         {"name": "Tn", "type": "double", "null": false}, {"name": "p", "type": "text", "null": false}, {"name": "Sa", "type": "double", "null": false},
+         {"name": "SaF", "type": "double", "null": false}, {"name": "AF", "type": "double", "null": true}, {"name": "Vs30", "type": "double", "null": false},
+         {"name": "Vref", "type": "double", "null": false}, {"name": "ID", "type": "text", "null": false}, {"name": "siteID", "type": "text", "null": false}]},
+       {"name": "scenario", "kind": "table", "required": true, "columns": [
+         {"name": "ID", "type": "text", "null": false}, {"name": "siteID", "type": "text", "null": false}]}],
+     "result": "table: ASCETable, columns Spectrum (mcer, design, code), siteID, Vs30, ID, p (mean), Tn, SaF, SDS, SD1, SMS, SM1, ordered by Spectrum, siteID, Vs30, ID and Tn; three rows per model, site, velocity and period",
+     "json": true, "random": "none", "effects": [],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "buildDEQTable", "function": "buildDEQTable", "family": "design", "route": "compatibility",
+     "arguments": [
+       {"name": "UHS", "kind": "table", "required": true, "columns": [
+         {"name": "TR", "type": "double", "null": false}, {"name": "Tn", "type": "double", "null": false}, {"name": "p", "type": "text", "null": false},
+         {"name": "Sa", "type": "double", "null": false}, {"name": "SaF", "type": "double", "null": false}, {"name": "AF", "type": "double", "null": true},
+         {"name": "Vs30", "type": "double", "null": false}, {"name": "Vref", "type": "double", "null": false}, {"name": "ID", "type": "text", "null": false},
+         {"name": "siteID", "type": "text", "null": false}, {"name": "modelID", "type": "text", "null": false}, {"name": "branch", "type": "text", "null": false},
+         {"name": "oqWeight", "type": "double", "null": false}, {"name": "muLn", "type": "double", "null": false}, {"name": "sigmaLn", "type": "double", "null": false}]}],
+     "result": "table: DEQTable, columns TR, Tn, p, Sa, SaF, AF, Vs30, Vref, ID, siteID, modelID, branch, oqWeight, Standard, Class, Stage, TR.lower, TR.upper, MCE, p.required, Source, Sa.design, SaF.design, Bound: rows lower and upper of every criterion of the fixed ANCOLD, CDA and GISTM table for every design-mixture family with p in mean, 0.50 and 0.84 (labels normalized once at entry, so p carries the canonical labels); rows grouped by criterion, first the single-period criteria and then the ranges, each in the order of the criteria table; within a criterion, by spectral family and period in the row order of the design-mixture rows of UHS; in each, the lower row and then the upper row (the order of the reference products)",
+     "json": true, "random": "none", "effects": [],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "process", "function": "processProject", "family": "project", "route": "project",
+     "usage": "esteva process [CONFIG] [--root DIR] [--steps LIST | --all] [--model LIST] [--site LIST] [--vs30 LIST] [--dry-run]",
+     "arguments": [
+       {"name": "file", "kind": "path", "required": false},
+       {"name": "root", "kind": "path", "required": true},
+       {"name": "steps", "kind": "text", "required": false},
+       {"name": "modelID", "kind": "text", "required": false},
+       {"name": "siteID", "kind": "text", "required": false},
+       {"name": "VS30", "kind": "text", "required": false},
+       {"name": "dryRun", "kind": "logical", "required": false}],
+     "result": "table: step, modelID, siteID, Vs30 (directory names; NA where the path has no such level), product, path (relative to root when the destination lies under it), action (writes or replaces), rows (NA in a dry run); one row per published file in publication order, or per destination in a dry run",
+     "json": true, "random": "none", "effects": ["writes the leaves and global tables of the selected steps under path.uhs, path.mce, path.disagg and path.data, each file through a temporary file beside it and a rename; a failure after a file was published is estevaPartialPublication, whose effects hold the published rows; a dry run writes nothing"],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "products", "function": "listProjectTables", "family": "project", "route": "project",
+     "usage": "esteva products [CONFIG] [--root DIR]",
+     "arguments": [
+       {"name": "file", "kind": "path", "required": true},
+       {"name": "root", "kind": "path", "required": true}],
+     "result": "table: table (the file name without .Rds), step, modelID, siteID, Vs30 (directory names; NA where the path has no such level), path (relative to root), bytes, rows, columns and key (arrays of column names), date (modification time, ISO 8601 UTC); one row per product file, in the canonical order of the steps, leaves before global tables",
+     "json": true, "random": "none", "effects": [],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"},
+
+    {"name": "query", "function": "queryProjectTable", "family": "project", "route": "project",
+     "usage": "esteva query TABLE [CONFIG] [--root DIR] [--model M] [--site S] [--vs30 V] [--where COL=V1,V2]... [--columns LIST] [--output FILE]",
+     "arguments": [
+       {"name": "file", "kind": "path", "required": true},
+       {"name": "root", "kind": "path", "required": true},
+       {"name": "table", "kind": "text", "required": true},
+       {"name": "modelID", "kind": "text", "required": true},
+       {"name": "siteID", "kind": "text", "required": true},
+       {"name": "VS30", "kind": "text", "required": true},
+       {"name": "where", "kind": "namedText", "required": true},
+       {"name": "columns", "kind": "text", "required": true}],
+     "result": "table: the selected columns of the rows of the table that pass where, in their stored order and with their stored types",
+     "json": true, "random": "none", "effects": [],
+     "interfaces": ["R", "CLI"], "acceptance": "install/acceptance.R"}
+  ]
+}

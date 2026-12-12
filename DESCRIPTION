@@ -1,0 +1,34 @@
+Package: esteva
+Type: Package
+Title: Seismic Hazard Processing and Engine Interfaces
+Version: 0.6.0
+Authors@R: 
+    person(given = "Alejandro Daniel", family = "Verri",
+           email = "averri@fi.uba.ar", role = c("aut", "cre", "cph"))
+Description: Processes seismic hazard curves, uniform-hazard spectra and
+    scenario ground-motion distributions. Provides analytic lognormal
+    mixture summaries, hazard-product composition, the packages and server
+    operations of engine calculations, and the processing steps of a
+    project with the listing and query of its product tables. Site
+    response uses the 'newmark' package.
+License: AGPL (>= 3)
+URL: https://kanameishi.github.io/esteva/
+Encoding: UTF-8
+Language: en-US
+Depends: R (>= 4.2)
+Imports: data.table, digest, jsonlite, newmark (>= 1.9.0), stats,
+        utils, xml2
+Suggests: knitr, rmarkdown, testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+NeedsCompilation: no
+SystemRequirements: Python 3 and curl for the OpenQuake server
+        operations; OpenQuake hazardlib (Python) for the gmpe and ssm
+        steps and scenario packages; a zip program for packOpenQuake();
+        an OpenQuake engine server for the server operations.
+Config/roxygen2/version: 8.1.1
+Packaged: 2026-11-17 02:59:55 UTC; averrik
+Author: Alejandro Daniel Verri [aut, cre, cph]
+Maintainer: Alejandro Daniel Verri <averri@fi.uba.ar>
+Repository: CRAN
+Date/Publication: 2026-12-12 08:20:09 UTC

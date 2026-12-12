@@ -1,0 +1,42 @@
+{
+  "modelID": "REPLACE_WITH_modelID",
+  "mode": "classical",
+  "description": "REPLACE_WITH_description",
+  "ssmDir": "~/kashimaDB/openquake/ssm/REGION/model",
+  "ssmFile": "ssmLT_REGION.xml",
+  "gmmDir": "~/kashimaDB/openquake/gmm/TRT",
+  "gmmFile": "gmmLT_GMM.xml",
+  "TRT": {
+    "ASC": "ASC",
+    "SCC": "SCC",
+    "SIF": "SIF",
+    "SIS": "SIS"
+  },
+  "imtl": {
+    "min": 1e-05,
+    "max": 5.0,
+    "n": 40
+  },
+  "job": {
+    "general": {
+      "concurrent_tasks": 16
+    },
+    "calculation": {
+      "minimum_magnitude": 4.5,
+      "maximum_distance": {
+        "default": 1000.0
+      }
+    },
+    "output": {
+      "mean": true,
+      "std": false,
+      "individual_curves": false,
+      "hazard_maps": false,
+      "uniform_hazard_spectra": true
+    }
+  },
+  "sourceDisagg": {
+    "enabled": true,
+    "vs30": 760
+  }
+}

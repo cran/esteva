@@ -1,0 +1,85 @@
+{
+  "sourceVersion": "AR-M2V4D frozen oracle var/hazard5-oracle-20261017 (scenario cell S1/CFD, OpenQuake engine 3.26.2 exports and package sidecars); copied unchanged, without avg_gmf, sitemesh and the remote receipt, which no reader opens",
+  "files": [
+    {
+      "source": "/Users/averrik/Cloud/github/var/hazard5-oracle-20261017/projects/AR-M2V4D/data/hazard/output/scenario/S1/CFD/760/events_66.csv",
+      "path": "760/events_66.csv",
+      "sha256": "99d240125f4712bd0382056dc3f90ab4a816ca738e4ae51ba7f0584a7a55068b"
+    },
+    {
+      "source": "/Users/averrik/Cloud/github/var/hazard5-oracle-20261017/projects/AR-M2V4D/data/hazard/output/scenario/S1/CFD/760/gmf-data_66.csv",
+      "path": "760/gmf-data_66.csv",
+      "sha256": "ed6aba9bf0e8967cac2d03ba1ac597aef761aa67dfbcf8350dad2cf79d36f0a5"
+    },
+    {
+      "source": "/Users/averrik/Cloud/github/var/hazard5-oracle-20261017/projects/AR-M2V4D/data/hazard/output/scenario/S1/CFD/760/gmm_stats.csv",
+      "path": "760/gmm_stats.csv",
+      "sha256": "e80e42caa9cd80e894cda1b19593d7c75a69665ba796a67c372e83dfca93e22e"
+    },
+    {
+      "source": "/Users/averrik/Cloud/github/var/hazard5-oracle-20261017/projects/AR-M2V4D/data/hazard/output/scenario/S1/CFD/760/realizations_66.csv",
+      "path": "760/realizations_66.csv",
+      "sha256": "d3b98fc0017442b5ca85ac4f8bceb7d8aeeaec31044319ed4059c599da789c6c"
+    },
+    {
+      "source": "/Users/averrik/Cloud/github/var/hazard5-oracle-20261017/projects/AR-M2V4D/data/hazard/output/scenario/S1/CFD/760/rupture_distances.csv",
+      "path": "760/rupture_distances.csv",
+      "sha256": "85b9300a4945b95283a9a83671e3bc8c2004450d5786c85f97282ef210307e9c"
+    },
+    {
+      "source": "/Users/averrik/Cloud/github/var/hazard5-oracle-20261017/projects/AR-M2V4D/data/hazard/output/scenario/S1/CFD/760/rupture_variants.csv",
+      "path": "760/rupture_variants.csv",
+      "sha256": "02f79c65fb77fdefe2cd59ffbb1b1d3be6fc3347a1a097fc1ad8a630ea5c868f"
+    },
+    {
+      "source": "/Users/averrik/Cloud/github/var/hazard5-oracle-20261017/projects/AR-M2V4D/data/hazard/output/scenario/S1/CFD/760/sigma_epsilon_66.csv",
+      "path": "760/sigma_epsilon_66.csv",
+      "sha256": "c0690a7ccb6c8fd328007be7de97c2ebcbbbdafda5c39735e333d4b9ac441eaa"
+    },
+    {
+      "source": "/Users/averrik/Cloud/github/var/hazard5-oracle-20261017/projects/AR-M2V4D/data/hazard/output/scenario/S1/CFD/760/site_model_66.csv",
+      "path": "760/site_model_66.csv",
+      "sha256": "5ccf2de2b24eecc63854f28997ae9f67910b55575bcf6782ef07d01926341a6b"
+    },
+    {
+      "source": "/Users/averrik/Cloud/github/var/hazard5-oracle-20261017/projects/AR-M2V4D/data/hazard/output/scenario/S1/CFD/270/events_83.csv",
+      "path": "270/events_83.csv",
+      "sha256": "839998faeaa6a7dc14237b59133eac41278441871c865dddd54338c66f088fb2"
+    },
+    {
+      "source": "/Users/averrik/Cloud/github/var/hazard5-oracle-20261017/projects/AR-M2V4D/data/hazard/output/scenario/S1/CFD/270/gmf-data_83.csv",
+      "path": "270/gmf-data_83.csv",
+      "sha256": "10f7e9c60d1e8376b95c1025f3ccf3a7bdcb1c7ae2eb0d740a2fc0d5ea7922ca"
+    },
+    {
+      "source": "/Users/averrik/Cloud/github/var/hazard5-oracle-20261017/projects/AR-M2V4D/data/hazard/output/scenario/S1/CFD/270/gmm_stats.csv",
+      "path": "270/gmm_stats.csv",
+      "sha256": "fa05b4a4e03ae022ce71bae68a69bb183852eb3378f1f9ea531c82e55ebdb468"
+    },
+    {
+      "source": "/Users/averrik/Cloud/github/var/hazard5-oracle-20261017/projects/AR-M2V4D/data/hazard/output/scenario/S1/CFD/270/realizations_83.csv",
+      "path": "270/realizations_83.csv",
+      "sha256": "1b5f42bcd85105c510b4cf84258ab57bc8eac5fde6f847654d682a97c2343304"
+    },
+    {
+      "source": "/Users/averrik/Cloud/github/var/hazard5-oracle-20261017/projects/AR-M2V4D/data/hazard/output/scenario/S1/CFD/270/rupture_distances.csv",
+      "path": "270/rupture_distances.csv",
+      "sha256": "85b9300a4945b95283a9a83671e3bc8c2004450d5786c85f97282ef210307e9c"
+    },
+    {
+      "source": "/Users/averrik/Cloud/github/var/hazard5-oracle-20261017/projects/AR-M2V4D/data/hazard/output/scenario/S1/CFD/270/rupture_variants.csv",
+      "path": "270/rupture_variants.csv",
+      "sha256": "02f79c65fb77fdefe2cd59ffbb1b1d3be6fc3347a1a097fc1ad8a630ea5c868f"
+    },
+    {
+      "source": "/Users/averrik/Cloud/github/var/hazard5-oracle-20261017/projects/AR-M2V4D/data/hazard/output/scenario/S1/CFD/270/sigma_epsilon_83.csv",
+      "path": "270/sigma_epsilon_83.csv",
+      "sha256": "c96f0438449ecd0099c633c42c2427c929e325d6747d02f35fd392b2497a949b"
+    },
+    {
+      "source": "/Users/averrik/Cloud/github/var/hazard5-oracle-20261017/projects/AR-M2V4D/data/hazard/output/scenario/S1/CFD/270/site_model_83.csv",
+      "path": "270/site_model_83.csv",
+      "sha256": "f21b911888ed1d7ac0c958441a92c163d9a4b703c076e55c00d77f6ef6fbd93b"
+    }
+  ]
+}

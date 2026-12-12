@@ -1,0 +1,1 @@
+Synthetic teaching fixtures for the UHS, MCER and DEQ examples and tests. Not site estimates or engineering recommendations. products.rds contains uhs and mcer input lists; deq.rds contains a complete three-branch probability/return-period grid. Units and schemas are documented by the consuming functions.

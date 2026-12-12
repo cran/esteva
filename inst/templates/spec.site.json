@@ -1,0 +1,17 @@
+{
+  "siteID": "REPLACE_WITH_siteID",
+  "lon": null,
+  "lat": null,
+  "vs30": [
+    180,
+    270,
+    360,
+    560,
+    760,
+    1250
+  ],
+  "siteParamsModel": "hybrid",
+  "siteParams": {
+    "reference_vs30_type": "inferred"
+  }
+}
